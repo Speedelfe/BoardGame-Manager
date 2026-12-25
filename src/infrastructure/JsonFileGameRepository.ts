@@ -5,7 +5,7 @@ import type { GameData } from '../domain/Game'
 import { GameCollection } from '../domain/GameCollection'
 import type { GameRepository } from '../domain/GameRepository'
 import { errorMessage, fail, ok, type Result } from '../domain/Result'
-import { isObject, readJson, writeListToJsonFile } from './jsonFile'
+import { isObject, readJson, writeJsonFile } from './jsonFile'
 
 // So steht ein Spiel in der Datei.
 // Die freiwilligen Angaben kannte die alte F#-App noch nicht. Sie dürfen in der Datei fehlen.
@@ -28,8 +28,8 @@ interface StoredGame {
   description: string | null
 }
 
-// Speichert die Sammlung als Liste "gameList" in einer JSON-Datei.
-// In derselben Datei liegen auch die Regale (siehe JsonFileShelfRepository).
+// Speichert die Sammlung als Liste "gameList" in einer eigenen JSON-Datei (games.json).
+// Die Regale liegen in einer anderen Datei (siehe JsonFileShelfRepository).
 // Läuft nur im Hintergrundteil von Electron (Node).
 export class JsonFileGameRepository implements GameRepository {
   constructor(private readonly dataPath: string) {}
@@ -55,7 +55,6 @@ export class JsonFileGameRepository implements GameRepository {
     )
   }
 
-  // Ersetzt nur die Spiele in der Datei, die Regale bleiben, wie sie sind.
   // Wie sicher geschrieben wird (Hilfsdatei, Sicherungskopie), steht in jsonFile.ts.
   async save(collection: GameCollection): Promise<void> {
     const gameList: StoredGame[] = collection.toData().map((game) => ({
@@ -74,7 +73,7 @@ export class JsonFileGameRepository implements GameRepository {
       shelfId: game.shelfId,
       description: game.description,
     }))
-    await writeListToJsonFile(this.dataPath, 'gameList', gameList)
+    await writeJsonFile(this.dataPath, { gameList })
   }
 }
 
@@ -83,8 +82,10 @@ function readGameList(content: unknown): Result<GameData[]> {
   if (!isObject(content)) {
     return fail('Das Feld "gameList" mit der Liste der Spiele fehlt.')
   }
-  // Eine Datei, in der bisher nur Regale stehen, hat noch keine Spiele
-  const gameList = content['gameList'] ?? []
+  const gameList = content['gameList']
+  if (gameList === undefined) {
+    return fail('Das Feld "gameList" mit der Liste der Spiele fehlt.')
+  }
   if (!Array.isArray(gameList)) {
     return fail('Das Feld "gameList" ist keine Liste.')
   }

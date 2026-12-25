@@ -160,11 +160,13 @@ describe('Fehler beim Laden', () => {
       expect(message).toContain(resolve(path))
     }))
 
-  test('Datei ohne Spieleliste ergibt einen Fehler', () =>
+  test.each([['[]'], ['{ "shelfList": [] }']])('Datei %s ohne Spieleliste ergibt einen Fehler', (content) =>
     withTestFolder(async (folder) => {
       const path = join(folder, 'games.json')
-      await writeFile(path, '[]', 'utf8')
-      expect(causeOf(await loadError(path))).toContain('gameList')
+      await writeFile(path, content, 'utf8')
+      expect(causeOf(await loadError(path))).toBe(
+        'Das Feld "gameList" mit der Liste der Spiele fehlt.',
+      )
     }))
 
   test('Spiel ohne ID ergibt einen Fehler', () =>

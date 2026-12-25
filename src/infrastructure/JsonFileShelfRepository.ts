@@ -5,10 +5,11 @@ import { errorMessage, fail, ok, type Result } from '../domain/Result'
 import type { ShelfData } from '../domain/Shelf'
 import { ShelfCollection } from '../domain/ShelfCollection'
 import type { ShelfRepository } from '../domain/ShelfRepository'
-import { isObject, readJson, writeListToJsonFile } from './jsonFile'
+import { isObject, readJson, writeJsonFile } from './jsonFile'
 
-// Speichert die Regale als Liste "shelfList" in derselben JSON-Datei wie die Spiele
-// (siehe JsonFileGameRepository). Läuft nur im Hintergrundteil von Electron (Node).
+// Speichert die Regale als Liste "shelfList" in einer eigenen JSON-Datei (shelves.json).
+// Die Spiele liegen in einer anderen Datei (siehe JsonFileGameRepository).
+// Läuft nur im Hintergrundteil von Electron (Node).
 export class JsonFileShelfRepository implements ShelfRepository {
   constructor(private readonly dataPath: string) {}
 
@@ -32,19 +33,21 @@ export class JsonFileShelfRepository implements ShelfRepository {
     )
   }
 
-  // Ersetzt nur die Regale in der Datei, die Spiele bleiben, wie sie sind.
+  // Wie sicher geschrieben wird (Hilfsdatei, Sicherungskopie), steht in jsonFile.ts.
   async save(shelves: ShelfCollection): Promise<void> {
-    await writeListToJsonFile(this.dataPath, 'shelfList', shelves.toData())
+    await writeJsonFile(this.dataPath, { shelfList: shelves.toData() })
   }
 }
 
 // Prüft, ob der Inhalt der Datei die erwartete Form hat, und übersetzt ihn in einfache Regaldaten.
 function readShelfList(content: unknown): Result<ShelfData[]> {
   if (!isObject(content)) {
-    return fail('Die Datei hat nicht die erwartete Form.')
+    return fail('Das Feld "shelfList" mit der Liste der Regale fehlt.')
   }
-  // Dateien aus der Zeit vor den Regalen haben noch keine Regal-Liste
-  const shelfList = content['shelfList'] ?? []
+  const shelfList = content['shelfList']
+  if (shelfList === undefined) {
+    return fail('Das Feld "shelfList" mit der Liste der Regale fehlt.')
+  }
   if (!Array.isArray(shelfList)) {
     return fail('Das Feld "shelfList" ist keine Liste.')
   }

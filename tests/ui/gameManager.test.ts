@@ -42,9 +42,12 @@ function repositoriesWith(gameRepository: GameRepository): Repositories {
   return { games: gameRepository, shelves: new MemoryShelfRepository(shelves) }
 }
 
-// Repositorys, die Spiele und Regale in derselben Datei speichern, wie in der echten App
-function fileRepositories(path: string): Repositories {
-  return { games: new JsonFileGameRepository(path), shelves: new JsonFileShelfRepository(path) }
+// Repositorys, die Spiele und Regale in Dateien in diesem Ordner speichern, wie in der echten App
+function fileRepositories(folder: string): Repositories {
+  return {
+    games: new JsonFileGameRepository(join(folder, 'games.json')),
+    shelves: new JsonFileShelfRepository(join(folder, 'shelves.json')),
+  }
 }
 
 // Programmablauf mit den drei Beispielspielen und den zwei Beispielregalen
@@ -69,7 +72,7 @@ async function loadFrom(path: string): Promise<GameCollection> {
 describe('Start', () => {
   test('Start ohne Datei: leere Sammlung und kein Fehler', () =>
     withTestFolder(async (folder) => {
-      const manager = createGameManager(fileRepositories(join(folder, 'games.json')))
+      const manager = createGameManager(fileRepositories(folder))
       await manager.load()
       expect(manager.state.value.collection.games).toEqual([])
       expect(manager.state.value.loadError).toBeNull()
@@ -78,7 +81,7 @@ describe('Start', () => {
 
   test('Start mit gespeicherter Sammlung lädt die Spiele und die Regale', () =>
     withTestFolder(async (folder) => {
-      const repositories = fileRepositories(join(folder, 'games.json'))
+      const repositories = fileRepositories(folder)
       await repositories.games.save(games)
       await repositories.shelves.save(shelves)
       const manager = createGameManager(repositories)
@@ -91,7 +94,7 @@ describe('Start', () => {
   test('Start mit einem Spiel in einem Regal, das es nicht gibt: Ladefehler', () =>
     withTestFolder(async (folder) => {
       // In den Beispielspielen steht Flügelschlag im Sofaschrank, Regale werden aber keine gespeichert
-      const repositories = fileRepositories(join(folder, 'games.json'))
+      const repositories = fileRepositories(folder)
       await repositories.games.save(games)
       const manager = createGameManager(repositories)
       await manager.load()
@@ -105,7 +108,7 @@ describe('Start', () => {
     withTestFolder(async (folder) => {
       const path = join(folder, 'games.json')
       await writeFile(path, 'kein json', 'utf8')
-      const manager = createGameManager(fileRepositories(path))
+      const manager = createGameManager(fileRepositories(folder))
       await manager.load()
       expect(manager.state.value.collection.games).toEqual([])
       expect(manager.state.value.loadError).not.toBeNull()
@@ -315,7 +318,7 @@ describe('Speichern', () => {
       await writeFile(path, 'kein json', 'utf8')
 
       // Das Formular kann man in diesem Zustand gar nicht öffnen, wir erzwingen es hier
-      const manager = createGameManager(fileRepositories(path), {
+      const manager = createGameManager(fileRepositories(folder), {
         ...initialState(),
         loadError: 'kaputt',
         formOpen: true,

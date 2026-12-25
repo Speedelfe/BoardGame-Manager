@@ -1,6 +1,7 @@
-// Tests für Laden und Speichern der Regale. Sie liegen in derselben Datei wie die Spiele.
+// Tests für Laden und Speichern der Regale. Sie liegen in einer eigenen Datei, getrennt von den Spielen.
 // Alle Dateien landen in einem eigenen Ordner unter tests/.tmp, nie in der echten Spielesammlung.
-import { writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { describe, expect, test } from 'vitest'
 
@@ -37,80 +38,75 @@ describe('Regale laden und speichern', () => {
 
   test('Gespeicherte Regale werden genauso wieder geladen', () =>
     withTestFolder(async (folder) => {
-      const path = join(folder, 'games.json')
+      const path = join(folder, 'shelves.json')
       await new JsonFileShelfRepository(path).save(shelves)
       expect(await loadShelves(path)).toEqual(shelvesData)
-    }))
-
-  test('Eine Datei aus der Zeit vor den Regalen hat keine Regale', () =>
-    withTestFolder(async (folder) => {
-      const path = join(folder, 'games.json')
-      await writeFile(path, '{ "gameList": [] }', 'utf8')
-      expect(await loadShelves(path)).toEqual([])
-    }))
-})
-
-describe('Spiele und Regale in einer Datei', () => {
-  test('Regale speichern lässt die Spiele unberührt', () =>
-    withTestFolder(async (folder) => {
-      const path = join(folder, 'games.json')
-      await new JsonFileGameRepository(path).save(games)
-      await new JsonFileShelfRepository(path).save(shelves)
-
-      expect(await loadGames(path)).toEqual(gamesData)
-      expect(await loadShelves(path)).toEqual(shelvesData)
-    }))
-
-  test('Spiele speichern lässt die Regale unberührt', () =>
-    withTestFolder(async (folder) => {
-      const path = join(folder, 'games.json')
-      await new JsonFileShelfRepository(path).save(shelves)
-      await new JsonFileGameRepository(path).save(games)
-
-      expect(await loadShelves(path)).toEqual(shelvesData)
-      expect(await loadGames(path)).toEqual(gamesData)
-    }))
-
-  test('Eine Datei, in der nur Regale stehen, hat keine Spiele', () =>
-    withTestFolder(async (folder) => {
-      const path = join(folder, 'games.json')
-      await new JsonFileShelfRepository(path).save(shelves)
-      expect(await loadGames(path)).toEqual([])
     }))
 
   test('Die Sicherungskopie enthält den Stand vor dem letzten Speichern', () =>
     withTestFolder(async (folder) => {
-      const path = join(folder, 'games.json')
-      await new JsonFileGameRepository(path).save(games)
-      await new JsonFileShelfRepository(path).save(shelves)
+      const path = join(folder, 'shelves.json')
+      const repository = new JsonFileShelfRepository(path)
+      await repository.save(expectOk(ShelfCollection.restore([sofaData])))
+      await repository.save(shelves)
 
-      expect(await loadGames(path + '.bak')).toEqual(gamesData)
-      expect(await loadShelves(path + '.bak')).toEqual([])
+      expect(await loadShelves(path)).toEqual(shelvesData)
+      expect(await loadShelves(path + '.bak')).toEqual([sofaData])
     }))
 
-  test('Eine kaputte Datei wird beim Speichern nicht überschrieben', () =>
+  test('Eine kaputte Datei bleibt beim Speichern als Sicherungskopie erhalten', () =>
     withTestFolder(async (folder) => {
-      const path = join(folder, 'games.json')
+      const path = join(folder, 'shelves.json')
       await writeFile(path, 'kein json', 'utf8')
+      await new JsonFileShelfRepository(path).save(shelves)
 
-      await expect(new JsonFileShelfRepository(path).save(shelves)).rejects.toThrow()
-      await expect(new JsonFileGameRepository(path).save(games)).rejects.toThrow()
+      expect(await loadShelves(path)).toEqual(shelvesData)
+      expect(await readFile(path + '.bak', 'utf8')).toBe('kein json')
+    }))
+})
+
+describe('Spiele und Regale in getrennten Dateien', () => {
+  test('Regale speichern legt nur die Regal-Datei an', () =>
+    withTestFolder(async (folder) => {
+      await new JsonFileShelfRepository(join(folder, 'shelves.json')).save(shelves)
+
+      expect(existsSync(join(folder, 'shelves.json'))).toBe(true)
+      expect(existsSync(join(folder, 'games.json'))).toBe(false)
+    }))
+
+  test('Spiele und Regale nebeneinander speichern: beide bleiben, wie sie sind', () =>
+    withTestFolder(async (folder) => {
+      const gamesPath = join(folder, 'games.json')
+      const shelvesPath = join(folder, 'shelves.json')
+      await new JsonFileGameRepository(gamesPath).save(games)
+      await new JsonFileShelfRepository(shelvesPath).save(shelves)
+      await new JsonFileGameRepository(gamesPath).save(games)
+
+      expect(await loadGames(gamesPath)).toEqual(gamesData)
+      expect(await loadShelves(shelvesPath)).toEqual(shelvesData)
     }))
 })
 
 describe('Fehler beim Laden der Regale', () => {
   // Schreibt eine Datei mit dieser Regal-Liste, auch mit ungültigen Regalen
   async function writeShelfList(path: string, shelfList: unknown): Promise<void> {
-    await writeFile(path, JSON.stringify({ gameList: [], shelfList }), 'utf8')
+    await writeFile(path, JSON.stringify({ shelfList }), 'utf8')
   }
 
   test('Kaputte Datei ergibt einen Fehler mit dem Dateipfad', () =>
     withTestFolder(async (folder) => {
-      const path = join(folder, 'games.json')
+      const path = join(folder, 'shelves.json')
       await writeFile(path, 'kein json', 'utf8')
       const message = await loadError(path)
       expect(message).toMatch(/^Die Regale/)
       expect(message).toContain(resolve(path))
+    }))
+
+  test.each([['[]'], ['{ "gameList": [] }']])('Datei %s ohne Regal-Liste ergibt einen Fehler', (content) =>
+    withTestFolder(async (folder) => {
+      const path = join(folder, 'shelves.json')
+      await writeFile(path, content, 'utf8')
+      expect(await loadError(path)).toContain('Das Feld "shelfList" mit der Liste der Regale fehlt.')
     }))
 
   test.each<[unknown, string]>([
@@ -121,7 +117,7 @@ describe('Fehler beim Laden der Regale', () => {
     [[sofaData, { ...bueroData, name: 'sofaschrank' }], 'Den Regalnamen "sofaschrank" gibt es mehrfach.'],
   ])('Ungültige Regal-Liste %j ergibt einen Fehler', (shelfList, expected) =>
     withTestFolder(async (folder) => {
-      const path = join(folder, 'games.json')
+      const path = join(folder, 'shelves.json')
       await writeShelfList(path, shelfList)
       expect(await loadError(path)).toContain(`konnten nicht gelesen werden: ${expected}`)
     }))

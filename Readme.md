@@ -19,20 +19,24 @@ weiter erreichbar.
 - Alle Spiele in einer alphabetisch sortierten Liste anzeigen
 - Ein passendes Spiel für eine Runde finden: nach Anzahl der Spieler, verfügbarer Zeit, Genres und Spielmodus suchen.
   Das am längsten nicht gespielte Spiel steht oben.
-- Die Sammlung automatisch in einer Datei speichern und beim Start wieder laden
+- Die Sammlung automatisch in Dateien speichern und beim Start wieder laden
 
 ## Wo die Sammlung gespeichert wird
 
-Die Spieleliste liegt als `games.json` im Benutzerordner, egal von wo die App gestartet wird:
+Die Sammlung liegt in zwei Dateien im Benutzerordner, egal von wo die App gestartet wird:
+die Spiele in `games.json`, die Regale in `shelves.json`.
 
-- Windows: `C:\Users\<Name>\AppData\Roaming\BoardGame-Manager\games.json`
-- Linux: `~/.config/BoardGame-Manager/games.json`
+- Windows: `C:\Users\<Name>\AppData\Roaming\BoardGame-Manager\`
+- Linux: `~/.config/BoardGame-Manager/`
 
-Bei jedem Speichern bleibt der Stand davor als Sicherungskopie `games.json.bak` im selben Ordner
-liegen.
+Für eine eigene Sicherung am besten den ganzen Ordner kopieren, damit Spiele und Regale
+zusammenpassen.
 
-Kann die Datei beim Start nicht gelesen werden, zeigt die App eine Fehlermeldung und sperrt das
-Speichern, damit die Datei nicht überschrieben wird.
+Bei jedem Speichern bleibt der Stand davor als Sicherungskopie (`games.json.bak` bzw.
+`shelves.json.bak`) im selben Ordner liegen.
+
+Kann eine der Dateien beim Start nicht gelesen werden, zeigt die App eine Fehlermeldung und sperrt
+das Speichern, damit die Dateien nicht überschrieben werden.
 
 Die Datei liegt am selben Ort wie in der früheren F#-Fassung, eine vorhandene Sammlung wird also
 weiter gelesen. Ältere Dateien kennen bei der Spieleranzahl nur eine Zahl. Sie gilt als Höchstzahl

@@ -8,9 +8,10 @@ import { JsonFileShelfRepository } from '../infrastructure/JsonFileShelfReposito
 
 // Der Hintergrundteil von Electron: öffnet das Fenster und kümmert sich um die Datei.
 
-// Fester Speicherort der Spieleliste im Benutzerordner, derselbe wie in der alten F#-App.
-// Windows: C:\Users\<Name>\AppData\Roaming\BoardGame-Manager\games.json
-// Linux:   ~/.config/BoardGame-Manager/games.json
+// Fester Speicherort der Spiele (games.json) und Regale (shelves.json) im Benutzerordner,
+// derselbe Ordner wie in der alten F#-App.
+// Windows: C:\Users\<Name>\AppData\Roaming\BoardGame-Manager\
+// Linux:   ~/.config/BoardGame-Manager/
 //
 // Zum Ausprobieren kann man einen anderen Ordner angeben, damit die echte Sammlung unberührt bleibt:
 // Umgebungsvariable BOARDGAME_MANAGER_DATA (siehe "npm run dev:test" in package.json).
@@ -22,10 +23,12 @@ const dataFolder = process.env['BOARDGAME_MANAGER_DATA']
 // damit sie nicht zwischen der Spieleliste herumliegen.
 app.setPath('userData', join(dataFolder, 'electron'))
 
-// Spiele und Regale liegen zusammen in derselben Datei
-const dataPath = join(dataFolder, 'games.json')
-registerGameStorageHandlers(ipcMain, new JsonFileGameRepository(dataPath))
-registerShelfStorageHandlers(ipcMain, new JsonFileShelfRepository(dataPath))
+// Spiele und Regale liegen in getrennten Dateien im selben Ordner
+registerGameStorageHandlers(ipcMain, new JsonFileGameRepository(join(dataFolder, 'games.json')))
+registerShelfStorageHandlers(
+  ipcMain,
+  new JsonFileShelfRepository(join(dataFolder, 'shelves.json')),
+)
 
 function createWindow(): void {
   const window = new BrowserWindow({
