@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { ShelfForm } from '../shelfActions'
 
+// saving = true: Es wird gerade gespeichert, "Speichern" ist so lange ausgegraut
 defineProps<{
   form: ShelfForm
+  saving: boolean
 }>()
 
 const emit = defineEmits<{
@@ -41,7 +43,7 @@ function textOf(event: Event): string {
     <p v-if="form.error !== null" class="error">{{ form.error }}</p>
 
     <div class="buttons">
-      <button type="submit">Speichern</button>
+      <button type="submit" :disabled="saving">Speichern</button>
       <button type="button" @click="emit('cancel')">Abbrechen</button>
     </div>
   </form>

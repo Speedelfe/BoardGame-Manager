@@ -14,10 +14,12 @@ import {
 
 // askDiscard = true: statt Speichern/Abbrechen wird "Änderungen verwerfen?" gefragt
 // shelves: die Regale für die Auswahlliste, schon in der Reihenfolge der Anzeige
+// saving = true: Es wird gerade gespeichert, "Speichern" ist so lange ausgegraut
 defineProps<{
   form: GameForm
   shelves: Shelf[]
   askDiscard: boolean
+  saving: boolean
 }>()
 
 const emit = defineEmits<{
@@ -218,7 +220,7 @@ function isChecked(event: Event): boolean {
       </div>
     </template>
     <div v-else class="buttons">
-      <button type="submit">Speichern</button>
+      <button type="submit" :disabled="saving">Speichern</button>
       <button type="button" @click="emit('cancel')">Abbrechen</button>
     </div>
   </form>

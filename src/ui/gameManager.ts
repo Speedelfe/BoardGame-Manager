@@ -25,6 +25,7 @@ import {
   withSecondaryGenreToggled,
   type GameForm,
 } from './gameForm'
+import { whileSaving } from './saving'
 import { createShelfActions, initialShelfView, type ShelfViewState } from './shelfActions'
 
 // Wo wir beim Löschen des ausgewählten Spiels gerade stehen.
@@ -60,6 +61,8 @@ export interface State {
   // Fehler beim Laden der Datei. Solange es einen gibt, ist Speichern gesperrt,
   // damit die (vielleicht nur kaputte) Datei nicht überschrieben wird.
   loadError: string | null
+  // Gerade wird gespeichert oder gelöscht. Solange sind die Knöpfe dafür gesperrt (siehe saving.ts).
+  saving: boolean
   deleteState: DeleteState
   pending: PendingAction | null
 }
@@ -75,6 +78,7 @@ export function initialState(): State {
     formOpen: false,
     form: emptyForm(),
     loadError: null,
+    saving: false,
     deleteState: { kind: 'notAsked' },
     pending: null,
   }
@@ -449,11 +453,12 @@ export function createGameManager(repositories: Repositories, startState: State 
     changeShelf,
     changeDescription,
     cancelForm,
-    saveForm,
-    markChosenGamePlayedToday,
+    // Alles, was speichert, läuft mit der Sperre: nie zwei Speichervorgänge auf einmal
+    saveForm: () => whileSaving(state, saveForm),
+    markChosenGamePlayedToday: () => whileSaving(state, markChosenGamePlayedToday),
     askDeleteChosenGame,
     cancelDelete,
-    confirmDelete,
+    confirmDelete: () => whileSaving(state, confirmDelete),
     showShelves,
     showGames,
     showFind,

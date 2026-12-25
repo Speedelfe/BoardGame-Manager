@@ -321,3 +321,38 @@ describe('Regal löschen', () => {
     expect(repository.saveCount).toBe(0)
   })
 })
+
+describe('Sperre beim Speichern der Regale', () => {
+  test('Doppelklick auf "Speichern" speichert nur einmal', async () => {
+    const repository = new MemoryShelfRepository(shelves)
+    const manager = managerWith(repository)
+    manager.showNewShelf()
+    manager.changeShelfName('Keller')
+    await Promise.all([manager.saveShelfForm(), manager.saveShelfForm()])
+
+    expect(repository.saveCount).toBe(1)
+    expect(shelfNames(manager.state.value)).toEqual(['Sofaschrank', 'Büroregal', 'Keller'])
+    expect(manager.state.value.saving).toBe(false)
+  })
+
+  test('Doppelklick auf "Ja, löschen" löscht nur einmal', async () => {
+    const repository = new MemoryShelfRepository(shelves)
+    const manager = managerWith(repository)
+    manager.showShelfDetail(bueroShelf)
+    manager.askDeleteChosenShelf()
+    await Promise.all([manager.confirmDeleteShelf(), manager.confirmDeleteShelf()])
+
+    expect(repository.saveCount).toBe(1)
+    expect(shelfNames(manager.state.value)).toEqual(['Sofaschrank'])
+  })
+
+  test('Schlägt das Speichern fehl, ist die Sperre danach trotzdem aufgehoben', async () => {
+    const manager = managerWith(new BrokenShelfRepository(shelves))
+    manager.showNewShelf()
+    manager.changeShelfName('Keller')
+    await manager.saveShelfForm()
+
+    expect(manager.state.value.shelfView.form.error).toBe('Speichern hat nicht geklappt: Platte voll')
+    expect(manager.state.value.saving).toBe(false)
+  })
+})

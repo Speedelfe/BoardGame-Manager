@@ -4,10 +4,12 @@ import type { Shelf } from '../../domain/Shelf'
 import type { DeleteState } from '../gameManager'
 
 // games: die Spiele, die in diesem Regal stehen, schon in der Reihenfolge der Anzeige
+// saving = true: Es wird gerade gespeichert, "Ja, löschen" ist so lange ausgegraut
 defineProps<{
   shelf: Shelf
   games: Game[]
   deleteState: DeleteState
+  saving: boolean
 }>()
 
 // Die Knöpfe schicken nur Ereignisse, nicht das Regal selbst:
@@ -44,7 +46,7 @@ defineEmits<{
       <!-- Löschen in zwei Schritten: erst nachfragen -->
       <template v-if="deleteState.kind === 'confirming'">
         <span>Wirklich löschen?</span>
-        <button @click="$emit('confirmDelete')">Ja, löschen</button>
+        <button :disabled="saving" @click="$emit('confirmDelete')">Ja, löschen</button>
         <button @click="$emit('cancelDelete')">Abbrechen</button>
       </template>
       <template v-else>

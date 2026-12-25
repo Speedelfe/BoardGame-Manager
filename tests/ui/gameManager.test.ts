@@ -585,3 +585,87 @@ describe('Löschen', () => {
     expect(repository.saveCount).toBe(0)
   })
 })
+
+// Repository, dessen Speichern erst fertig wird, wenn der Test "finish" aufruft.
+// So kann der Test nachsehen, wie es während des Speicherns aussieht.
+class SlowGameRepository extends MemoryGameRepository {
+  finish: () => void = () => {}
+
+  override async save(collection: GameCollection): Promise<void> {
+    await new Promise<void>((resolve) => (this.finish = resolve))
+    await super.save(collection)
+  }
+}
+
+// Repository, bei dem das Speichern immer fehlschlägt
+class BrokenGameRepository extends MemoryGameRepository {
+  override async save(): Promise<void> {
+    throw new Error('Platte voll')
+  }
+}
+
+describe('Sperre beim Speichern', () => {
+  test('Während gespeichert wird, ist gesperrt, danach wieder frei', async () => {
+    const repository = new SlowGameRepository()
+    const manager = managerWith(repository)
+    manager.showNewGame()
+    manager.changeName('Monopoly')
+    manager.changePlayerCountMin('4')
+
+    expect(manager.state.value.saving).toBe(false)
+    const saving = manager.saveForm()
+    expect(manager.state.value.saving).toBe(true)
+
+    // Warten, bis das Speichern im Repository angekommen ist, dann fertig werden lassen
+    await Promise.resolve()
+    repository.finish()
+    await saving
+    expect(manager.state.value.saving).toBe(false)
+    expect(repository.saveCount).toBe(1)
+  })
+
+  test('Doppelklick auf "Speichern" speichert nur einmal', async () => {
+    const repository = new MemoryGameRepository()
+    const manager = managerWith(repository)
+    manager.showNewGame()
+    manager.changeName('Monopoly')
+    manager.changePlayerCountMin('4')
+    await Promise.all([manager.saveForm(), manager.saveForm()])
+
+    expect(repository.saveCount).toBe(1)
+    expect(names(manager.state.value.collection.games)).toContain('Monopoly')
+    expect(manager.state.value.saving).toBe(false)
+  })
+
+  test('Doppelklick auf "Heute gespielt" speichert nur einmal', async () => {
+    const repository = new MemoryGameRepository()
+    const manager = managerWith(repository)
+    manager.showDetail(azul)
+    await Promise.all([manager.markChosenGamePlayedToday(), manager.markChosenGamePlayedToday()])
+
+    expect(repository.saveCount).toBe(1)
+    expect(manager.state.value.chosenGame?.details.lastPlayed?.isoDate).toBe(todayIsoDate())
+  })
+
+  test('Doppelklick auf "Ja, löschen" löscht nur einmal', async () => {
+    const repository = new MemoryGameRepository()
+    const manager = managerWith(repository)
+    manager.showDetail(azul)
+    manager.askDeleteChosenGame()
+    await Promise.all([manager.confirmDelete(), manager.confirmDelete()])
+
+    expect(repository.saveCount).toBe(1)
+    expect(names(manager.state.value.collection.games)).toEqual(['Dixit', 'Flügelschlag'])
+  })
+
+  test('Schlägt das Speichern fehl, ist die Sperre danach trotzdem aufgehoben', async () => {
+    const manager = managerWith(new BrokenGameRepository())
+    manager.showNewGame()
+    manager.changeName('Monopoly')
+    manager.changePlayerCountMin('4')
+    await manager.saveForm()
+
+    expect(manager.state.value.form.error).toBe('Speichern hat nicht geklappt: Platte voll')
+    expect(manager.state.value.saving).toBe(false)
+  })
+})

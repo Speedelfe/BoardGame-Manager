@@ -5,6 +5,7 @@ import { saveShelf } from '../application/saveShelf'
 import type { Shelf } from '../domain/Shelf'
 import type { ShelfRepository } from '../domain/ShelfRepository'
 import type { DeleteState, State } from './gameManager'
+import { whileSaving } from './saving'
 
 // Was gerade im Regal-Formular (neues Regal oder Regal umbenennen) eingetippt ist
 export interface ShelfForm {
@@ -153,9 +154,10 @@ export function createShelfActions(state: ShallowRef<State>, repository: ShelfRe
     renameChosenShelf,
     changeShelfName,
     cancelShelfForm,
-    saveShelfForm,
+    // Alles, was speichert, läuft mit der Sperre: nie zwei Speichervorgänge auf einmal
+    saveShelfForm: () => whileSaving(state, saveShelfForm),
     askDeleteChosenShelf,
     cancelDeleteShelf,
-    confirmDeleteShelf,
+    confirmDeleteShelf: () => whileSaving(state, confirmDeleteShelf),
   }
 }
