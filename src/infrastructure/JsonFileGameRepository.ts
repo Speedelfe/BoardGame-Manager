@@ -9,6 +9,7 @@ import { isObject, readJson, writeJsonFile } from './jsonFile'
 
 // So steht ein Spiel in der Datei.
 // Die freiwilligen Angaben kannte die alte F#-App noch nicht. Sie dürfen in der Datei fehlen.
+// Das gilt auch für Angaben, die später dazugekommen sind (z.B. die Bewertung).
 // Ältere Dateien haben statt der drei Felder zur Spieleranzahl nur eine Zahl "playerNumbers".
 // Sie werden weiter gelesen (siehe readPlayerCount) und beim nächsten Speichern umgestellt.
 interface StoredGame {
@@ -24,6 +25,7 @@ interface StoredGame {
   genre: string | null
   secondaryGenres: string[]
   gameMode: string | null
+  rating: number | null
   shelfId: string | null
   description: string | null
 }
@@ -70,6 +72,7 @@ export class JsonFileGameRepository implements GameRepository {
       genre: game.genre,
       secondaryGenres: game.secondaryGenres,
       gameMode: game.gameMode,
+      rating: game.rating,
       shelfId: game.shelfId,
       description: game.description,
     }))
@@ -109,7 +112,8 @@ function readGameList(content: unknown): Result<GameData[]> {
 
     // Freiwillige Angaben: Fehlt ein Feld (oder ist es null), gilt es als nicht ausgefüllt
     const field = (fieldName: string) => `${position}: Das Feld "${fieldName}"`
-    const { playTimeMin, playTimeMax, lastPlayed, genre, gameMode, shelfId, description } = entry
+    const { playTimeMin, playTimeMax, lastPlayed, genre, gameMode, rating, shelfId, description } =
+      entry
     const secondaryGenres = entry['secondaryGenres'] ?? []
     const playTimeOpenEnded = entry['playTimeOpenEnded'] ?? false
 
@@ -121,6 +125,7 @@ function readGameList(content: unknown): Result<GameData[]> {
     if (!isTextOrMissing(lastPlayed)) return fail(`${field('lastPlayed')} ist kein Text.`)
     if (!isTextOrMissing(genre)) return fail(`${field('genre')} ist kein Text.`)
     if (!isTextOrMissing(gameMode)) return fail(`${field('gameMode')} ist kein Text.`)
+    if (!isNumberOrMissing(rating)) return fail(`${field('rating')} ist keine Zahl.`)
     if (!isTextOrMissing(shelfId)) return fail(`${field('shelfId')} ist kein Text.`)
     if (!isTextOrMissing(description)) return fail(`${field('description')} ist kein Text.`)
     if (!isTextList(secondaryGenres)) {
@@ -138,6 +143,7 @@ function readGameList(content: unknown): Result<GameData[]> {
       genre: genre ?? null,
       secondaryGenres,
       gameMode: gameMode ?? null,
+      rating: rating ?? null,
       shelfId: shelfId ?? null,
       description: description ?? null,
     })

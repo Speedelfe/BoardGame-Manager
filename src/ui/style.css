@@ -232,7 +232,8 @@ textarea {
   min-height: 80px;
 }
 
-/* Rechts Spieleranzahl, Spieldauer, Genres und Spielmodus, so breit wie das Formular früher war */
+/* Rechts Spieleranzahl, Spieldauer, Genres, Spielmodus und Bewertung,
+   so breit wie das Formular früher war */
 .form-column-right {
   width: 300px;
 }

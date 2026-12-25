@@ -2,6 +2,7 @@
 import { genreNames, genres, type Genre } from '../../domain/GameGenres'
 import { gameModeNames, gameModes, type GameMode } from '../../domain/GameMode'
 import { todayIsoDate } from '../../domain/LastPlayed'
+import { Rating } from '../../domain/Rating'
 import type { Shelf } from '../../domain/Shelf'
 import {
   canEditPlayerCountMax,
@@ -34,6 +35,7 @@ const emit = defineEmits<{
   changeGenre: [text: string]
   toggleSecondaryGenre: [genre: Genre]
   toggleGameMode: [mode: GameMode]
+  changeRating: [text: string]
   changeShelf: [shelfId: string]
   changeDescription: [text: string]
   save: []
@@ -68,7 +70,7 @@ function isChecked(event: Event): boolean {
     </h2>
 
     <!-- Zwei Spalten: links Name, Beschreibung, Regal und Datum,
-         rechts Spieleranzahl, Spieldauer, Genres und Spielmodus -->
+         rechts Spieleranzahl, Spieldauer, Genres, Spielmodus und Bewertung -->
     <div class="form-columns">
       <div class="form-column form-column-left">
         <label for="game-name">Spielname</label>
@@ -206,6 +208,15 @@ function isChecked(event: Event): boolean {
             {{ gameModeNames[mode] }}
           </label>
         </fieldset>
+
+        <!-- Eigene Bewertung: 1 = gar nicht mein Fall, 10 = Lieblingsspiel -->
+        <label for="rating">Bewertung (freiwillig)</label>
+        <select id="rating" :value="form.ratingInput" @change="emit('changeRating', textOf($event))">
+          <option value="">keine Bewertung</option>
+          <option v-for="value in Rating.allValues" :key="value" :value="String(value)">
+            {{ value }} von {{ Rating.max }}
+          </option>
+        </select>
       </div>
     </div>
 

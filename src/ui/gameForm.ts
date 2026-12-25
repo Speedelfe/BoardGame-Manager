@@ -25,6 +25,8 @@ export interface GameForm {
   secondaryGenresInput: readonly Genre[]
   // Kürzel des Spielmodus (kooperativ oder kompetitiv), leer = keine Angabe
   gameModeInput: GameMode | ''
+  // Bewertung von 1 bis 10 als Text, leer = keine Bewertung
+  ratingInput: string
   // ID des gewählten Regals, leer = kein Regal
   shelfIdInput: string
   descriptionInput: string
@@ -47,6 +49,7 @@ export function emptyForm(): GameForm {
     genreInput: '',
     secondaryGenresInput: [],
     gameModeInput: '',
+    ratingInput: '',
     shelfIdInput: '',
     descriptionInput: '',
     error: null,
@@ -56,7 +59,8 @@ export function emptyForm(): GameForm {
 
 // Formular mit den Daten eines vorhandenen Spiels, zum Bearbeiten
 export function formFromGame(game: Game): GameForm {
-  const { playTime, lastPlayed, genres: gameGenres, mode, shelfId, description } = game.details
+  const { playTime, lastPlayed, genres: gameGenres, mode, rating, shelfId, description } =
+    game.details
 
   return {
     nameInput: game.name.text,
@@ -70,6 +74,7 @@ export function formFromGame(game: Game): GameForm {
     genreInput: gameGenres.main ?? '',
     secondaryGenresInput: gameGenres.secondary,
     gameModeInput: mode ?? '',
+    ratingInput: rating === null ? '' : String(rating.value),
     shelfIdInput: shelfId?.value ?? '',
     descriptionInput: description ?? '',
     error: null,
@@ -94,6 +99,7 @@ export function formHasChanges(form: GameForm): boolean {
     form.genreInput !== original.genreInput ||
     form.secondaryGenresInput.join() !== original.secondaryGenresInput.join() ||
     form.gameModeInput !== original.gameModeInput ||
+    form.ratingInput !== original.ratingInput ||
     form.shelfIdInput !== original.shelfIdInput ||
     form.descriptionInput !== original.descriptionInput
   )

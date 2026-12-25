@@ -19,6 +19,7 @@ export const noDetailsData = {
   genre: null,
   secondaryGenres: [],
   gameMode: null,
+  rating: null,
   shelfId: null,
   description: null,
 }
@@ -69,6 +70,7 @@ export const fluegelschlagData: GameData = {
   genre: 'engineBuilder',
   secondaryGenres: ['card', 'strategy'],
   gameMode: 'competitive',
+  rating: 8,
   shelfId: sofaShelfData.id,
   description: 'Vögel sammeln.\nSchön ruhig.',
 }

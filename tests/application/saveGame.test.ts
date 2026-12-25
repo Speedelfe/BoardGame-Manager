@@ -29,6 +29,7 @@ const noDetailsInput = {
   genre: '',
   secondaryGenres: [],
   gameMode: '',
+  rating: '',
   shelfId: '',
   description: '',
 }
@@ -179,6 +180,7 @@ describe('Freiwillige Angaben speichern', () => {
         genre: 'dice',
         secondaryGenres: ['strategy', 'party'],
         gameMode: 'cooperative',
+        rating: ' 7 ',
         description: '  Dauert ewig.  ',
       }),
     )
@@ -187,6 +189,7 @@ describe('Freiwillige Angaben speichern', () => {
     expect(game.details.genres.main).toBe('dice')
     expect(game.details.genres.secondary).toEqual(['party', 'strategy'])
     expect(game.details.mode).toBe('cooperative')
+    expect(game.details.rating?.value).toBe(7)
     expect(game.details.description).toBe('Dauert ewig.')
   })
 
@@ -218,6 +221,7 @@ describe('Freiwillige Angaben speichern', () => {
     [{ secondaryGenres: ['card'] }, 'Nebengenres gehen nur zusammen mit einem Genre.'],
     [{ genre: 'card', secondaryGenres: ['card'] }, 'Das Genre kann nicht zugleich Nebengenre sein.'],
     [{ gameMode: 'quatsch' }, '"quatsch" ist kein bekannter Spielmodus.'],
+    [{ rating: '11' }, 'Die Bewertung muss eine ganze Zahl von 1 bis 10 sein.'],
   ])('Ungültige Angabe %j wird abgelehnt', async (details, expected) => {
     expect(expectError(await saveWithDetails(details))).toBe(expected)
   })
@@ -236,6 +240,7 @@ describe('Freiwillige Angaben speichern', () => {
     expect(game.details.lastPlayed).toBeNull()
     expect(game.details.genres.main).toBeNull()
     expect(game.details.mode).toBeNull()
+    expect(game.details.rating).toBeNull()
     expect(game.details.description).toBeNull()
   })
 })

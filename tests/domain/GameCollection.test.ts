@@ -270,6 +270,8 @@ describe('Gespeicherte Daten prüfen', () => {
     [{ lastPlayed: '2026-02-30' }, '"2026-02-30" ist kein gültiges Datum.'],
     [{ genre: 'quatsch' }, '"quatsch" ist kein bekanntes Genre.'],
     [{ gameMode: 'quatsch' }, '"quatsch" ist kein bekannter Spielmodus.'],
+    [{ rating: 0 }, 'Die Bewertung muss eine ganze Zahl von 1 bis 10 sein.'],
+    [{ rating: 7.5 }, 'Die Bewertung muss eine ganze Zahl von 1 bis 10 sein.'],
     [{ shelfId: 'abc' }, 'Das Regal hat keine gültige ID (abc).'],
     [{ genre: null, secondaryGenres: ['card'] }, 'Nebengenres gehen nur zusammen mit einem Genre.'],
     [{ genre: 'card', secondaryGenres: ['card'] }, 'Das Genre kann nicht zugleich Nebengenre sein.'],

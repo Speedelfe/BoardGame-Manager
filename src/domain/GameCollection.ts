@@ -7,6 +7,7 @@ import type { GameSearch } from './GameSearch'
 import { LastPlayed } from './LastPlayed'
 import { PlayerCount } from './PlayerCount'
 import { PlayTime } from './PlayTime'
+import { Rating } from './Rating'
 import { fail, ok, type Result } from './Result'
 import { ShelfId } from './ShelfId'
 
@@ -70,6 +71,7 @@ export class GameCollection {
       genre: game.details.genres.main,
       secondaryGenres: [...game.details.genres.secondary],
       gameMode: game.details.mode,
+      rating: game.details.rating?.value ?? null,
       shelfId: game.details.shelfId?.value ?? null,
       description: game.details.description,
     }))
@@ -257,6 +259,13 @@ function detailsFromData(entry: GameData): Result<GameDetails> {
   const mode = gameModeFromText(entry.gameMode)
   if (!mode.ok) return mode
 
+  let rating: Rating | null = null
+  if (entry.rating !== null) {
+    const result = Rating.fromNumber(entry.rating)
+    if (!result.ok) return result
+    rating = result.value
+  }
+
   // Hier wird nur geprüft, ob die ID gültig aussieht. Ob es das Regal gibt, weiß die Sammlung nicht.
   let shelfId: ShelfId | null = null
   if (entry.shelfId !== null) {
@@ -270,6 +279,7 @@ function detailsFromData(entry: GameData): Result<GameDetails> {
     lastPlayed,
     genres: genres.value,
     mode: mode.value,
+    rating,
     shelfId,
     description: cleanDescription(entry.description),
   })

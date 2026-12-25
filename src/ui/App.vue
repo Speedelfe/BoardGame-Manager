@@ -126,6 +126,7 @@ const foundGames = computed<FoundGame[]>(() => {
       @change-genre="manager.changeGenre($event)"
       @toggle-secondary-genre="manager.toggleSecondaryGenre($event)"
       @toggle-game-mode="manager.toggleGameMode($event)"
+      @change-rating="manager.changeRating($event)"
       @change-shelf="manager.changeShelf($event)"
       @change-description="manager.changeDescription($event)"
       @save="manager.saveForm()"

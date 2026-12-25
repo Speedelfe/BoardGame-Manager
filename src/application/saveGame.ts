@@ -7,6 +7,7 @@ import type { GameRepository } from '../domain/GameRepository'
 import { LastPlayed } from '../domain/LastPlayed'
 import { PlayerCount } from '../domain/PlayerCount'
 import { PlayTime } from '../domain/PlayTime'
+import { Rating } from '../domain/Rating'
 import { errorMessage, fail, ok, type Result } from '../domain/Result'
 import type { ShelfCollection } from '../domain/ShelfCollection'
 import { ShelfId } from '../domain/ShelfId'
@@ -30,6 +31,8 @@ export interface GameInput {
   secondaryGenres: readonly string[]
   // Kürzel des Spielmodus
   gameMode: string
+  // Bewertung von 1 bis 10 als Text
+  rating: string
   // ID des gewählten Regals
   shelfId: string
   description: string
@@ -78,6 +81,9 @@ export async function saveGame(
   const mode = gameModeFromText(input.gameMode === '' ? null : input.gameMode)
   if (!mode.ok) return mode
 
+  const rating = Rating.fromInput(input.rating)
+  if (!rating.ok) return rating
+
   const shelfId = chosenShelfId(shelves, input.shelfId)
   if (!shelfId.ok) return shelfId
 
@@ -86,6 +92,7 @@ export async function saveGame(
     lastPlayed: lastPlayed.value,
     genres: genres.value,
     mode: mode.value,
+    rating: rating.value,
     shelfId: shelfId.value,
     description: cleanDescription(input.description),
   }

@@ -1,9 +1,11 @@
-// Tests für die Value Objects: Spieleranzahl, Spieldauer, Datum, Genres, Spielmodus, Name und ID
+// Tests für die Value Objects: Spieleranzahl, Spieldauer, Datum, Genres, Spielmodus, Bewertung,
+// Name und ID
 import { describe, expect, test } from 'vitest'
 
 import { GameGenres, genreNames, genres, isGenre } from '../../src/domain/GameGenres'
 import { GameId } from '../../src/domain/GameId'
 import { gameModeFromText, gameModeNames, gameModes } from '../../src/domain/GameMode'
+import { Rating } from '../../src/domain/Rating'
 import { GameName } from '../../src/domain/GameName'
 import { LastPlayed, todayIsoDate } from '../../src/domain/LastPlayed'
 import { PlayerCount } from '../../src/domain/PlayerCount'
@@ -279,6 +281,41 @@ describe('Spielmodus', () => {
 
   test('Jeder Spielmodus hat einen Namen für die Anzeige', () => {
     expect(gameModes.map((mode) => gameModeNames[mode])).toEqual(['Kooperativ', 'Kompetitiv'])
+  })
+})
+
+describe('Bewertung', () => {
+  test.each([1, 7, 10])('Ganze Zahl %d von 1 bis 10 wird angenommen', (value) => {
+    expect(expectOk(Rating.fromNumber(value)).value).toBe(value)
+  })
+
+  test.each([0, 11, -3, 7.5, Number.NaN])('Zahl %d wird abgelehnt', (value) => {
+    expect(expectError(Rating.fromNumber(value))).toBe(
+      'Die Bewertung muss eine ganze Zahl von 1 bis 10 sein.',
+    )
+  })
+
+  test('Eingabe aus dem Formular, auch mit Leerzeichen am Rand', () => {
+    expect(expectOk(Rating.fromInput('8'))?.value).toBe(8)
+    expect(expectOk(Rating.fromInput(' 10 '))?.value).toBe(10)
+  })
+
+  test.each(['', '   '])('Leere Eingabe "%s" bedeutet keine Bewertung', (input) => {
+    expect(expectOk(Rating.fromInput(input))).toBeNull()
+  })
+
+  test.each(['0', '11', '7,5', 'sieben', '100'])('Ungültige Eingabe "%s" wird abgelehnt', (input) => {
+    expect(expectError(Rating.fromInput(input))).toBe(
+      'Die Bewertung muss eine ganze Zahl von 1 bis 10 sein.',
+    )
+  })
+
+  test('Anzeige als "von 10"', () => {
+    expect(expectOk(Rating.fromNumber(8)).text).toBe('8 von 10')
+  })
+
+  test('Die Auswahlliste enthält alle Bewertungen von 1 bis 10', () => {
+    expect(Rating.allValues).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   })
 })
 

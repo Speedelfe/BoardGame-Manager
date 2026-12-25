@@ -5,6 +5,7 @@ import type { GameName } from './GameName'
 import type { LastPlayed } from './LastPlayed'
 import type { PlayerCount } from './PlayerCount'
 import type { PlayTime } from './PlayTime'
+import type { Rating } from './Rating'
 import type { ShelfId } from './ShelfId'
 
 // Die freiwilligen Angaben zu einem Spiel. null bedeutet: nicht ausgefüllt.
@@ -14,6 +15,8 @@ export interface GameDetails {
   genres: GameGenres
   // Kooperativ oder kompetitiv
   mode: GameMode | null
+  // Eigene Bewertung von 1 bis 10
+  rating: Rating | null
   // Das Regal, in dem das Spiel steht. Gemerkt wird die ID des Regals, nicht sein Name:
   // So muss das Spiel nicht angefasst werden, wenn das Regal umbenannt wird.
   shelfId: ShelfId | null
@@ -26,6 +29,7 @@ export const noDetails: GameDetails = {
   lastPlayed: null,
   genres: GameGenres.none,
   mode: null,
+  rating: null,
   shelfId: null,
   description: null,
 }
@@ -70,6 +74,8 @@ export interface GameData {
   secondaryGenres: string[]
   // Kürzel des Spielmodus, siehe GameMode
   gameMode: string | null
+  // Eigene Bewertung, ganze Zahl von 1 bis 10
+  rating: number | null
   // ID des Regals, in dem das Spiel steht
   shelfId: string | null
   description: string | null

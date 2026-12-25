@@ -21,13 +21,14 @@ const empty = '–'
 
 // Die freiwilligen Angaben als Text für die Anzeige
 const info = computed(() => {
-  const { playTime, lastPlayed, genres, mode, description } = props.game.details
+  const { playTime, lastPlayed, genres, mode, rating, description } = props.game.details
 
   return {
     playTime: playTime?.text ?? empty,
     genre: genres.main === null ? empty : genreNames[genres.main],
     secondaryGenres: genres.secondary.map((genre) => genreNames[genre]).join(', ') || empty,
     mode: mode === null ? empty : gameModeNames[mode],
+    rating: rating?.text ?? empty,
     shelf: props.shelfName ?? empty,
     lastPlayed: lastPlayed?.text ?? empty,
     description: description ?? empty,
@@ -57,6 +58,7 @@ defineEmits<{
       <p>Genre: {{ info.genre }}</p>
       <p>Nebengenres: {{ info.secondaryGenres }}</p>
       <p>Spielmodus: {{ info.mode }}</p>
+      <p>Bewertung: {{ info.rating }}</p>
       <p>Regal: {{ info.shelf }}</p>
       <p>Zuletzt gespielt: {{ info.lastPlayed }}</p>
       <!-- Zeilenumbrüche der Beschreibung bleiben erhalten (siehe style.css) -->

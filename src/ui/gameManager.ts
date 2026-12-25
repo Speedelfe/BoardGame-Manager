@@ -305,6 +305,11 @@ export function createGameManager(repositories: Repositories, startState: State 
     changeForm(withGameModeToggled(state.value.form, mode))
   }
 
+  // Bewertung auswählen. Der Text ist die Zahl von 1 bis 10, leer = keine Bewertung.
+  function changeRating(text: string): void {
+    changeForm({ ...state.value.form, ratingInput: text })
+  }
+
   // Regal auswählen. Der Text ist die ID des Regals, leer = kein Regal.
   function changeShelf(shelfId: string): void {
     changeForm({ ...state.value.form, shelfIdInput: shelfId })
@@ -347,6 +352,7 @@ export function createGameManager(repositories: Repositories, startState: State 
       genre: form.genreInput,
       secondaryGenres: form.secondaryGenresInput,
       gameMode: form.gameModeInput,
+      rating: form.ratingInput,
       shelfId: form.shelfIdInput,
       description: form.descriptionInput,
     })
@@ -450,6 +456,7 @@ export function createGameManager(repositories: Repositories, startState: State 
     changeGenre,
     toggleSecondaryGenre,
     toggleGameMode,
+    changeRating,
     changeShelf,
     changeDescription,
     cancelForm,
