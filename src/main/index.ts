@@ -37,7 +37,22 @@ function createWindow(): void {
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
+      // Die Oberfläche läuft abgeschottet wie eine Webseite im Browser: kein Zugriff auf Dateien
+      // oder Programme des Rechners. Sie bekommt nur, was die Brücke (preload) ihr gibt.
+      // Electron macht das schon von sich aus so. Hier steht es ausdrücklich,
+      // damit es nicht aus Versehen abgeschaltet wird.
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
     },
+  })
+
+  // Das Fenster zeigt immer nur unsere eigene Oberfläche.
+  // Keine neuen Fenster öffnen (z. B. durch einen Link mit target="_blank") ...
+  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  // ... und nicht zu einer anderen Seite wechseln, etwa einer aus dem Internet.
+  window.webContents.on('will-navigate', (event) => {
+    event.preventDefault()
   })
 
   // Beim Entwickeln kommt die Oberfläche von einem Entwicklungsserver (Änderungen erscheinen sofort),
