@@ -30,6 +30,7 @@ export interface GameForm {
   // ID des gewählten Regals, leer = kein Regal
   shelfIdInput: string
   descriptionInput: string
+  noteInput: string
   error: string | null
   // null = neues Spiel anlegen, sonst das Spiel, das bearbeitet wird (so wie es vorher war)
   editing: Game | null
@@ -52,6 +53,7 @@ export function emptyForm(): GameForm {
     ratingInput: '',
     shelfIdInput: '',
     descriptionInput: '',
+    noteInput: '',
     error: null,
     editing: null,
   }
@@ -59,8 +61,8 @@ export function emptyForm(): GameForm {
 
 // Formular mit den Daten eines vorhandenen Spiels, zum Bearbeiten
 export function formFromGame(game: Game): GameForm {
-  const { playTime, lastPlayed, genres: gameGenres, mode, rating, shelfId, description } =
-    game.details
+  const { playTime, lastPlayed, genres: gameGenres, mode, rating, shelfId } = game.details
+  const { description, note } = game.details
 
   return {
     nameInput: game.name.text,
@@ -77,6 +79,7 @@ export function formFromGame(game: Game): GameForm {
     ratingInput: rating === null ? '' : String(rating.value),
     shelfIdInput: shelfId?.value ?? '',
     descriptionInput: description ?? '',
+    noteInput: note ?? '',
     error: null,
     editing: game,
   }
@@ -101,7 +104,8 @@ export function formHasChanges(form: GameForm): boolean {
     form.gameModeInput !== original.gameModeInput ||
     form.ratingInput !== original.ratingInput ||
     form.shelfIdInput !== original.shelfIdInput ||
-    form.descriptionInput !== original.descriptionInput
+    form.descriptionInput !== original.descriptionInput ||
+    form.noteInput !== original.noteInput
   )
 }
 

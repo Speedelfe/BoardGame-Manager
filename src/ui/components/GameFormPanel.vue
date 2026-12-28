@@ -38,6 +38,7 @@ const emit = defineEmits<{
   changeRating: [text: string]
   changeShelf: [shelfId: string]
   changeDescription: [text: string]
+  changeNote: [text: string]
   save: []
   cancel: []
   confirmDiscard: []
@@ -69,7 +70,7 @@ function isChecked(event: Event): boolean {
       }}
     </h2>
 
-    <!-- Zwei Spalten: links Name, Beschreibung, Regal und Datum,
+    <!-- Zwei Spalten: links Name, Beschreibung, Notiz, Regal und Datum,
          rechts Spieleranzahl, Spieldauer, Genres, Spielmodus und Bewertung -->
     <div class="form-columns">
       <div class="form-column form-column-left">
@@ -89,6 +90,15 @@ function isChecked(event: Event): boolean {
           placeholder="Beschreibung"
           :value="form.descriptionInput"
           @input="emit('changeDescription', textOf($event))"
+        ></textarea>
+
+        <!-- Eigene Erfahrungen, getrennt vom Text der Verpackung. Etwas kleiner als die Beschreibung. -->
+        <label for="note">Notiz (freiwillig)</label>
+        <textarea
+          id="note"
+          placeholder="z.B. macht ab 5 Spielern am meisten Spaß"
+          :value="form.noteInput"
+          @input="emit('changeNote', textOf($event))"
         ></textarea>
 
         <!-- Die Regale selbst pflegt man in der Ansicht "Regale" -->

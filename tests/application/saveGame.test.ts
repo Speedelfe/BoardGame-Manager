@@ -32,6 +32,7 @@ const noDetailsInput = {
   rating: '',
   shelfId: '',
   description: '',
+  note: '',
 }
 
 // Dazu bei der Spieleranzahl nur "von": kein "bis", nicht nach oben offen
@@ -182,6 +183,7 @@ describe('Freiwillige Angaben speichern', () => {
         gameMode: 'cooperative',
         rating: ' 7 ',
         description: '  Dauert ewig.  ',
+        note: '  Ab 5 Spielern\nam lustigsten.  ',
       }),
     )
     expect(game.details.playTime?.text).toBe('60–180 Minuten')
@@ -191,6 +193,7 @@ describe('Freiwillige Angaben speichern', () => {
     expect(game.details.mode).toBe('cooperative')
     expect(game.details.rating?.value).toBe(7)
     expect(game.details.description).toBe('Dauert ewig.')
+    expect(game.details.note).toBe('Ab 5 Spielern\nam lustigsten.')
   })
 
   test('Das gewählte Regal wird übernommen', async () => {
@@ -242,6 +245,7 @@ describe('Freiwillige Angaben speichern', () => {
     expect(game.details.mode).toBeNull()
     expect(game.details.rating).toBeNull()
     expect(game.details.description).toBeNull()
+    expect(game.details.note).toBeNull()
   })
 })
 

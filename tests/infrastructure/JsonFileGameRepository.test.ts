@@ -239,6 +239,7 @@ describe('Fehler beim Laden', () => {
     ['genre', 3],
     ['gameMode', true],
     ['rating', '8'],
+    ['note', 42],
     ['shelfId', 7],
     ['secondaryGenres', 'card'],
     ['secondaryGenres', [1, 2]],

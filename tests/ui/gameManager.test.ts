@@ -219,6 +219,7 @@ describe('Speichern', () => {
       manager.changeShelf(bueroShelf.id.value)
       manager.changeLastPlayed('2025-12-24')
       manager.changeDescription('Dauert ewig.')
+      manager.changeNote('Nur mit Snacks.')
       await manager.saveForm()
 
       const state = manager.state.value
@@ -231,6 +232,7 @@ describe('Speichern', () => {
       expect(state.chosenGame?.details.shelfId?.equals(bueroShelf.id)).toBe(true)
       expect(state.chosenGame?.details.lastPlayed?.text).toBe('24.12.2025')
       expect(state.chosenGame?.details.description).toBe('Dauert ewig.')
+      expect(state.chosenGame?.details.note).toBe('Nur mit Snacks.')
       expect(await loadFrom(path)).toEqual(state.collection)
     }))
 

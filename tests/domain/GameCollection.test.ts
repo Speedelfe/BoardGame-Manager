@@ -291,4 +291,17 @@ describe('Gespeicherte Daten prüfen', () => {
     const collection = expectOk(GameCollection.restore([{ ...dixitData, description: '   ' }]))
     expect(collection.games[0]?.details.description).toBeNull()
   })
+
+  test('Eine Notiz nur aus Leerzeichen gilt als nicht ausgefüllt', () => {
+    const collection = expectOk(GameCollection.restore([{ ...dixitData, note: ' \n ' }]))
+    expect(collection.games[0]?.details.note).toBeNull()
+  })
+
+  test('Beschreibung und Notiz bleiben getrennt erhalten', () => {
+    const data = [{ ...dixitData, description: 'Bilder deuten.', note: 'Ab 5 am besten.' }]
+    const collection = expectOk(GameCollection.restore(data))
+    expect(collection.games[0]?.details.description).toBe('Bilder deuten.')
+    expect(collection.games[0]?.details.note).toBe('Ab 5 am besten.')
+    expect(collection.toData()).toEqual(data)
+  })
 })

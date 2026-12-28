@@ -35,6 +35,7 @@ const noDetailInputs = {
   ratingInput: '',
   shelfIdInput: '',
   descriptionInput: '',
+  noteInput: '',
 }
 
 describe('Formular', () => {
@@ -74,6 +75,7 @@ describe('Formular', () => {
       ratingInput: '8',
       shelfIdInput: sofaShelfData.id,
       descriptionInput: 'Vögel sammeln.\nSchön ruhig.',
+      noteInput: 'Zu zweit etwas zäh.',
       error: null,
       editing: fluegelschlag,
     })
@@ -282,6 +284,8 @@ describe('Ungespeicherte Eingaben erkennen', () => {
     { secondaryGenresInput: ['strategy' as const] },
     { shelfIdInput: '' },
     { descriptionInput: 'Anders' },
+    { noteInput: 'Neue Notiz' },
+    { noteInput: '' },
   ])('Geänderte Angabe %j zählt als Änderung', (changes) => {
     expect(formHasChanges({ ...formFromGame(fluegelschlag), ...changes })).toBe(true)
   })

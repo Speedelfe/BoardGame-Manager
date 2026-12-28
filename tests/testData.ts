@@ -22,6 +22,7 @@ export const noDetailsData = {
   rating: null,
   shelfId: null,
   description: null,
+  note: null,
 }
 
 // Zwei Regale mit festen IDs
@@ -73,6 +74,7 @@ export const fluegelschlagData: GameData = {
   rating: 8,
   shelfId: sofaShelfData.id,
   description: 'Vögel sammeln.\nSchön ruhig.',
+  note: 'Zu zweit etwas zäh.',
 }
 
 export const gamesData: GameData[] = [dixitData, azulData, fluegelschlagData]

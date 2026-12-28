@@ -21,7 +21,7 @@ const empty = '–'
 
 // Die freiwilligen Angaben als Text für die Anzeige
 const info = computed(() => {
-  const { playTime, lastPlayed, genres, mode, rating, description } = props.game.details
+  const { playTime, lastPlayed, genres, mode, rating, description, note } = props.game.details
 
   return {
     playTime: playTime?.text ?? empty,
@@ -32,6 +32,7 @@ const info = computed(() => {
     shelf: props.shelfName ?? empty,
     lastPlayed: lastPlayed?.text ?? empty,
     description: description ?? empty,
+    note: note ?? empty,
   }
 })
 
@@ -61,8 +62,9 @@ defineEmits<{
       <p>Bewertung: {{ info.rating }}</p>
       <p>Regal: {{ info.shelf }}</p>
       <p>Zuletzt gespielt: {{ info.lastPlayed }}</p>
-      <!-- Zeilenumbrüche der Beschreibung bleiben erhalten (siehe style.css) -->
-      <p class="description">Beschreibung: {{ info.description }}</p>
+      <!-- Zeilenumbrüche von Beschreibung und Notiz bleiben erhalten (siehe style.css) -->
+      <p class="multiline">Beschreibung: {{ info.description }}</p>
+      <p class="multiline">Notiz: {{ info.note }}</p>
     </div>
 
     <div class="buttons">

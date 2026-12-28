@@ -129,6 +129,7 @@ const foundGames = computed<FoundGame[]>(() => {
       @change-rating="manager.changeRating($event)"
       @change-shelf="manager.changeShelf($event)"
       @change-description="manager.changeDescription($event)"
+      @change-note="manager.changeNote($event)"
       @save="manager.saveForm()"
       @cancel="manager.cancelForm()"
       @confirm-discard="manager.confirmDiscard()"

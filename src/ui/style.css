@@ -170,8 +170,8 @@ textarea {
   overflow-y: auto;
 }
 
-/* Zeilenumbrüche so anzeigen, wie sie eingetippt wurden */
-.detail .description {
+/* Beschreibung und Notiz: Zeilenumbrüche so anzeigen, wie sie eingetippt wurden */
+.detail .multiline {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -218,18 +218,23 @@ textarea {
   gap: 5px;
 }
 
-/* Links Name, Beschreibung, Regal und Datum:
+/* Links Name, Beschreibung, Notiz, Regal und Datum:
    Die Spalte bekommt den Platz, den die rechte übrig lässt */
 .form-column-left {
   flex: 1;
   min-width: 240px;
 }
 
-/* Die Beschreibung hat eine feste Höhe. Wer mehr Platz braucht, zieht sie an der Ecke größer. */
+/* Beschreibung und Notiz haben eine feste Höhe. Wer mehr Platz braucht, zieht sie an der Ecke größer. */
 .form-column-left textarea {
   flex-shrink: 0;
-  height: 260px;
-  min-height: 80px;
+  height: 180px;
+  min-height: 60px;
+}
+
+/* Die Notiz ist meist kürzer als die Beschreibung */
+.form-column-left #note {
+  height: 100px;
 }
 
 /* Rechts Spieleranzahl, Spieldauer, Genres, Spielmodus und Bewertung,

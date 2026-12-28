@@ -20,7 +20,10 @@ export interface GameDetails {
   // Das Regal, in dem das Spiel steht. Gemerkt wird die ID des Regals, nicht sein Name:
   // So muss das Spiel nicht angefasst werden, wenn das Regal umbenannt wird.
   shelfId: ShelfId | null
+  // Was auf der Verpackung steht
   description: string | null
+  // Eigene Erfahrungen und Tipps, z.B. "macht ab 5 Spielern am meisten Spaß"
+  note: string | null
 }
 
 // Ein Spiel, bei dem keine der freiwilligen Angaben ausgefüllt ist
@@ -32,6 +35,7 @@ export const noDetails: GameDetails = {
   rating: null,
   shelfId: null,
   description: null,
+  note: null,
 }
 
 // Ein Spiel der Sammlung (Entity).
@@ -46,8 +50,9 @@ export class Game {
   ) {}
 }
 
-// Beschreibung aufräumen: Leerzeichen am Rand weg. Bleibt nichts übrig, gibt es keine Beschreibung.
-export function cleanDescription(input: string | null): string | null {
+// Freien Text (Beschreibung, Notiz) aufräumen: Leerzeichen am Rand weg.
+// Bleibt nichts übrig, gibt es keinen Text (null).
+export function cleanText(input: string | null): string | null {
   const text = (input ?? '').trim()
   return text === '' ? null : text
 }
@@ -79,4 +84,6 @@ export interface GameData {
   // ID des Regals, in dem das Spiel steht
   shelfId: string | null
   description: string | null
+  // Eigene Notiz zum Spiel
+  note: string | null
 }

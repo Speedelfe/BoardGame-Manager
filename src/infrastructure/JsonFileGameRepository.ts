@@ -9,7 +9,7 @@ import { isObject, readJson, writeJsonFile } from './jsonFile'
 
 // So steht ein Spiel in der Datei.
 // Die freiwilligen Angaben kannte die alte F#-App noch nicht. Sie dürfen in der Datei fehlen.
-// Das gilt auch für Angaben, die später dazugekommen sind (z.B. die Bewertung).
+// Das gilt auch für Angaben, die später dazugekommen sind (z.B. Bewertung und Notiz).
 // Ältere Dateien haben statt der drei Felder zur Spieleranzahl nur eine Zahl "playerNumbers".
 // Sie werden weiter gelesen (siehe readPlayerCount) und beim nächsten Speichern umgestellt.
 interface StoredGame {
@@ -28,6 +28,7 @@ interface StoredGame {
   rating: number | null
   shelfId: string | null
   description: string | null
+  note: string | null
 }
 
 // Speichert die Sammlung als Liste "gameList" in einer eigenen JSON-Datei (games.json).
@@ -75,6 +76,7 @@ export class JsonFileGameRepository implements GameRepository {
       rating: game.rating,
       shelfId: game.shelfId,
       description: game.description,
+      note: game.note,
     }))
     await writeJsonFile(this.dataPath, { gameList })
   }
@@ -112,8 +114,8 @@ function readGameList(content: unknown): Result<GameData[]> {
 
     // Freiwillige Angaben: Fehlt ein Feld (oder ist es null), gilt es als nicht ausgefüllt
     const field = (fieldName: string) => `${position}: Das Feld "${fieldName}"`
-    const { playTimeMin, playTimeMax, lastPlayed, genre, gameMode, rating, shelfId, description } =
-      entry
+    const { playTimeMin, playTimeMax, lastPlayed, genre, gameMode, rating, shelfId } = entry
+    const { description, note } = entry
     const secondaryGenres = entry['secondaryGenres'] ?? []
     const playTimeOpenEnded = entry['playTimeOpenEnded'] ?? false
 
@@ -128,6 +130,7 @@ function readGameList(content: unknown): Result<GameData[]> {
     if (!isNumberOrMissing(rating)) return fail(`${field('rating')} ist keine Zahl.`)
     if (!isTextOrMissing(shelfId)) return fail(`${field('shelfId')} ist kein Text.`)
     if (!isTextOrMissing(description)) return fail(`${field('description')} ist kein Text.`)
+    if (!isTextOrMissing(note)) return fail(`${field('note')} ist kein Text.`)
     if (!isTextList(secondaryGenres)) {
       return fail(`${field('secondaryGenres')} ist keine Liste von Texten.`)
     }
@@ -146,6 +149,7 @@ function readGameList(content: unknown): Result<GameData[]> {
       rating: rating ?? null,
       shelfId: shelfId ?? null,
       description: description ?? null,
+      note: note ?? null,
     })
   }
   return ok(games)

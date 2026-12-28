@@ -1,4 +1,4 @@
-import { cleanDescription, Game, noDetails, type GameData, type GameDetails } from './Game'
+import { cleanText, Game, noDetails, type GameData, type GameDetails } from './Game'
 import { GameGenres } from './GameGenres'
 import { GameId } from './GameId'
 import { gameModeFromText } from './GameMode'
@@ -74,6 +74,7 @@ export class GameCollection {
       rating: game.details.rating?.value ?? null,
       shelfId: game.details.shelfId?.value ?? null,
       description: game.details.description,
+      note: game.details.note,
     }))
   }
 
@@ -281,7 +282,8 @@ function detailsFromData(entry: GameData): Result<GameDetails> {
     mode: mode.value,
     rating,
     shelfId,
-    description: cleanDescription(entry.description),
+    description: cleanText(entry.description),
+    note: cleanText(entry.note),
   })
 }
 

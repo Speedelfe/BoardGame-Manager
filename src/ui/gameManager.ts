@@ -319,6 +319,10 @@ export function createGameManager(repositories: Repositories, startState: State 
     changeForm({ ...state.value.form, descriptionInput: text })
   }
 
+  function changeNote(text: string): void {
+    changeForm({ ...state.value.form, noteInput: text })
+  }
+
   // Beim Bearbeiten zurück zu den Details des Spiels, sonst einfach Formular schließen
   function cancelForm(): void {
     change({
@@ -355,6 +359,7 @@ export function createGameManager(repositories: Repositories, startState: State 
       rating: form.ratingInput,
       shelfId: form.shelfIdInput,
       description: form.descriptionInput,
+      note: form.noteInput,
     })
 
     if (!saved.ok) {
@@ -459,6 +464,7 @@ export function createGameManager(repositories: Repositories, startState: State 
     changeRating,
     changeShelf,
     changeDescription,
+    changeNote,
     cancelForm,
     // Alles, was speichert, läuft mit der Sperre: nie zwei Speichervorgänge auf einmal
     saveForm: () => whileSaving(state, saveForm),

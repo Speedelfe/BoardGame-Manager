@@ -1,4 +1,4 @@
-import { cleanDescription, type Game, type GameDetails } from '../domain/Game'
+import { cleanText, type Game, type GameDetails } from '../domain/Game'
 import type { ChangedCollection, GameCollection } from '../domain/GameCollection'
 import { GameGenres } from '../domain/GameGenres'
 import { gameModeFromText } from '../domain/GameMode'
@@ -36,6 +36,7 @@ export interface GameInput {
   // ID des gewählten Regals
   shelfId: string
   description: string
+  note: string
 }
 
 // Ablauf "Spiel speichern": Eingaben prüfen, in die Sammlung übernehmen und die Sammlung speichern.
@@ -94,7 +95,8 @@ export async function saveGame(
     mode: mode.value,
     rating: rating.value,
     shelfId: shelfId.value,
-    description: cleanDescription(input.description),
+    description: cleanText(input.description),
+    note: cleanText(input.note),
   }
 
   const changed =
