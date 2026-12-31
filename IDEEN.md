@@ -19,6 +19,8 @@ Danach geht es mit dem Eintragen weiter (am besten in Etappen von 10–20 Spiele
 - [ ] Auswertungsbereich: Anzahl der Spiele, aufgeteilt nach Genre und ggf. nach weiteren Spielkriterien
 - [ ] Oberfläche (UI) überarbeiten
   - Knöpfe im Spiel-Formular (Speichern, Speichern & nächstes Spiel, Abbrechen) fest am unteren Fensterrand, nur die Felder darüber scrollen. So sind die Knöpfe bei jeder Fenstergröße zu sehen. Die Fehlermeldung kommt mit in die feste Leiste
+  - Spiel-Detailansicht allgemein: Platzierung und Reihenfolge der Felder
+  - Erweiterungsanzeige in Spiel-Detailansicht
 - [ ] Mehrfachbearbeitung (Stapelbearbeitung): mehrere Spiele auswählen und bei allen gleichzeitig etwas ändern, z. B. das Genre setzen
 - [ ] Bilder zu den Spielen: ein Bild (z. B. Foto der Schachtel) pro Spiel hinzufügen und in der Detailansicht anzeigen, ggf. auch als kleines Vorschaubild in der Liste
 - [ ] Automatische Backups: die App legt selbst regelmäßig ein Backup an (z. B. beim Start oder beim Beenden), zusätzlich zum Knopf „Backup anlegen“ im Bereich „Daten“
