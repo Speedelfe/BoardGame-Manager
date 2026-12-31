@@ -1,0 +1,27 @@
+# Ideen & geplante Features
+
+`[ ]` = offen, `[x]` = erledigt.
+Ist ein Feature fertig, bekommt es ein Häkchen und wandert nach „Erledigt“.
+
+## Offen
+
+- [ ] Regale Zimmern zuordnen (z. B. Wohnzimmer, Büro)
+- [ ] Altersangabe bei Spielen, auch als Filter (z. B. „alle Spiele ab 16 Jahren“)
+- [ ] Auswertungsbereich: Anzahl der Spiele, aufgeteilt nach Genre und ggf. nach weiteren Spielkriterien
+- [ ] Oberfläche (UI) überarbeiten
+- [ ] Mehrere Spiele hintereinander eingeben: Knopf „Speichern & nächstes Spiel“, der speichert und direkt ein neues, leeres Formular öffnet (ohne Umweg über die Hauptansicht)
+- [ ] Mehrfachbearbeitung (Stapelbearbeitung): mehrere Spiele auswählen und bei allen gleichzeitig etwas ändern, z. B. das Genre setzen
+- [ ] Erweiterungen: Feld „Erweiterung von“ (Grundspiel aus der Sammlung wählen, z. B. Smart 10 Nature → Smart 10). Beim Grundspiel automatisch anzeigen, welche Erweiterungen es gibt; bei der Erweiterung, zu welchem Spiel sie gehört
+  - Noch klären: Erweiterungen in der Hauptliste unter dem Grundspiel einrücken? In „Spiel finden“ ausblenden? Was passiert beim Löschen des Grundspiels? (Vorschlag: nur eine Ebene, keine Erweiterung einer Erweiterung)
+- [ ] Spiel kopieren: ein bestehendes Spiel als Vorlage für ein neues nehmen (z. B. für Erweiterungen, die viele Angaben mit dem Grundspiel gemeinsam haben)
+  - Noch klären: Was wird nicht mitkopiert? (Vorschlag: Name leer lassen bzw. „Kopie von …“; „Zuletzt gespielt“, Bewertung und Notiz nicht übernehmen)
+
+## Erledigt
+
+- [x] Regale: anlegen, umbenennen, löschen und Spiele einem Regal zuordnen
+- [x] Spieleranzahl als von–bis (auch nach oben offen)
+- [x] Ansicht „Spiel finden“
+- [x] Knopf „Heute gespielt“
+- [x] Spielmodus
+- [x] Eigene Bewertung von 1 bis 10
+- [x] Eigene Notiz neben der Beschreibung
