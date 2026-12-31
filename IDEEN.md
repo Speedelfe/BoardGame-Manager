@@ -20,10 +20,12 @@ Danach geht es mit dem Eintragen weiter (am besten in Etappen von 10–20 Spiele
 - [ ] Regale Zimmern zuordnen (z. B. Wohnzimmer, Büro)
 - [ ] Auswertungsbereich: Anzahl der Spiele, aufgeteilt nach Genre und ggf. nach weiteren Spielkriterien
 - [ ] Oberfläche (UI) überarbeiten
+  - Knöpfe im Spiel-Formular (Speichern, Speichern & nächstes Spiel, Abbrechen) fest am unteren Fensterrand, nur die Felder darüber scrollen. So sind die Knöpfe bei jeder Fenstergröße zu sehen. Die Fehlermeldung kommt mit in die feste Leiste
 - [ ] Mehrfachbearbeitung (Stapelbearbeitung): mehrere Spiele auswählen und bei allen gleichzeitig etwas ändern, z. B. das Genre setzen
 - [ ] Bilder zu den Spielen: ein Bild (z. B. Foto der Schachtel) pro Spiel hinzufügen und in der Detailansicht anzeigen, ggf. auch als kleines Vorschaubild in der Liste
 - [ ] Automatische Backups: die App legt selbst regelmäßig ein Backup an (z. B. beim Start oder beim Beenden), zusätzlich zum Knopf „Backup anlegen“ im Bereich „Daten“
 - [ ] Anzahl anzeigen: in der Hauptansicht die Gesamtzahl der eingetragenen Spiele, bei den Regalen die Anzahl der Spiele pro Regal
+- [ ] Technik: auf TypeScript 7 umsteigen, sobald vue-tsc (der Typecheck für die .vue-Dateien) es unterstützt. Bis dahin überspringt Dependabot TypeScript 7.0 und 7.1 (Regel in `.github/dependabot.yml`)
 
 ## Erledigt
 
