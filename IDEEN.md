@@ -8,12 +8,12 @@ Ist ein Feature fertig, bekommt es ein Häkchen und wandert nach „Erledigt“.
 In dieser Reihenfolge, bevor weitere Spiele eingetragen werden.
 Danach geht es mit dem Eintragen weiter (am besten in Etappen von 10–20 Spielen).
 
-1. [ ] Altersangabe bei Spielen, auch als Filter (z. B. „alle Spiele ab 16 Jahren“)
-2. [ ] Erweiterungen: Feld „Erweiterung von“ (Grundspiel aus der Sammlung wählen, z. B. Smart 10 Nature → Smart 10). Beim Grundspiel automatisch anzeigen, welche Erweiterungen es gibt; bei der Erweiterung, zu welchem Spiel sie gehört
+1. [ ] Erweiterungen: Feld „Erweiterung von“ (Grundspiel aus der Sammlung wählen, z. B. Smart 10 Nature → Smart 10). Beim Grundspiel automatisch anzeigen, welche Erweiterungen es gibt; bei der Erweiterung, zu welchem Spiel sie gehört
    - Noch klären: Erweiterungen in der Hauptliste unter dem Grundspiel einrücken? In „Spiel finden“ ausblenden? Was passiert beim Löschen des Grundspiels? (Vorschlag: nur eine Ebene, keine Erweiterung einer Erweiterung)
-3. [ ] Kombinierbare Spiele: Feld „Kombinierbar mit“ für eigenständige Spiele, die man auch zusammen spielen kann (z. B. Kakerlakensalat + Kakerlakensuppe). Die Verbindung wird automatisch bei beiden Spielen angezeigt
-4. [ ] Spiel kopieren: ein bestehendes Spiel als Vorlage für ein neues nehmen (z. B. für Erweiterungen, die viele Angaben mit dem Grundspiel gemeinsam haben)
+2. [ ] Kombinierbare Spiele: Feld „Kombinierbar mit“ für eigenständige Spiele, die man auch zusammen spielen kann (z. B. Kakerlakensalat + Kakerlakensuppe). Die Verbindung wird automatisch bei beiden Spielen angezeigt
+3. [ ] Spiel kopieren: ein bestehendes Spiel als Vorlage für ein neues nehmen (z. B. für Erweiterungen, die viele Angaben mit dem Grundspiel gemeinsam haben)
    - Noch klären: Was wird nicht mitkopiert? (Vorschlag: Name leer lassen bzw. „Kopie von …“; „Zuletzt gespielt“, Bewertung und Notiz nicht übernehmen)
+4. [ ] Altersangabe bei Spielen, auch als Filter (z. B. „alle Spiele ab 16 Jahren“)
 
 ## Später
 

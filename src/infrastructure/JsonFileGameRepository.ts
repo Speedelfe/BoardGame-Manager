@@ -27,6 +27,7 @@ interface StoredGame {
   gameMode: string | null
   rating: number | null
   shelfId: string | null
+  expansionOf: string | null
   description: string | null
   note: string | null
 }
@@ -81,6 +82,7 @@ export function toStoredGameList(games: readonly GameData[]): StoredGame[] {
     gameMode: game.gameMode,
     rating: game.rating,
     shelfId: game.shelfId,
+    expansionOf: game.expansionOf,
     description: game.description,
     note: game.note,
   }))
@@ -120,7 +122,7 @@ export function readGameList(content: unknown): Result<GameData[]> {
     // Freiwillige Angaben: Fehlt ein Feld (oder ist es null), gilt es als nicht ausgefüllt
     const field = (fieldName: string) => `${position}: Das Feld "${fieldName}"`
     const { playTimeMin, playTimeMax, lastPlayed, genre, gameMode, rating, shelfId } = entry
-    const { description, note } = entry
+    const { expansionOf, description, note } = entry
     const secondaryGenres = entry['secondaryGenres'] ?? []
     const playTimeOpenEnded = entry['playTimeOpenEnded'] ?? false
 
@@ -134,6 +136,7 @@ export function readGameList(content: unknown): Result<GameData[]> {
     if (!isTextOrMissing(gameMode)) return fail(`${field('gameMode')} ist kein Text.`)
     if (!isNumberOrMissing(rating)) return fail(`${field('rating')} ist keine Zahl.`)
     if (!isTextOrMissing(shelfId)) return fail(`${field('shelfId')} ist kein Text.`)
+    if (!isTextOrMissing(expansionOf)) return fail(`${field('expansionOf')} ist kein Text.`)
     if (!isTextOrMissing(description)) return fail(`${field('description')} ist kein Text.`)
     if (!isTextOrMissing(note)) return fail(`${field('note')} ist kein Text.`)
     if (!isTextList(secondaryGenres)) {
@@ -153,6 +156,7 @@ export function readGameList(content: unknown): Result<GameData[]> {
       gameMode: gameMode ?? null,
       rating: rating ?? null,
       shelfId: shelfId ?? null,
+      expansionOf: expansionOf ?? null,
       description: description ?? null,
       note: note ?? null,
     })

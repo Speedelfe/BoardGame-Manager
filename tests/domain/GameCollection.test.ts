@@ -1,7 +1,7 @@
 // Tests für die Sammlung: hinzufügen, ändern, löschen, sortieren und gespeicherte Daten prüfen
 import { describe, expect, test } from 'vitest'
 
-import type { GameData } from '../../src/domain/Game'
+import { noDetails, type GameData } from '../../src/domain/Game'
 import { GameCollection } from '../../src/domain/GameCollection'
 import { GameId } from '../../src/domain/GameId'
 import { GameName } from '../../src/domain/GameName'
@@ -110,6 +110,112 @@ describe('Löschen', () => {
 
   test('Löschen eines unbekannten Spiels ändert nichts', () => {
     expect(names(games.remove(GameId.create()).games)).toEqual(names(games.games))
+  })
+})
+
+describe('Erweiterungen', () => {
+  // Hier sind Dixit und Azul Erweiterungen von Flügelschlag
+  const withExpansions = collectionOf([
+    fluegelschlagData,
+    { ...dixitData, expansionOf: fluegelschlagData.id },
+    { ...azulData, expansionOf: fluegelschlagData.id },
+  ])
+  const details = (baseId: GameId | null) => ({ ...noDetails, expansionOf: baseId })
+
+  test('Die Erweiterungen eines Grundspiels, alphabetisch sortiert', () => {
+    expect(names(withExpansions.expansionsOf(fluegelschlag.id))).toEqual(['Azul', 'Dixit'])
+  })
+
+  test('Ein Spiel ohne Erweiterungen ergibt eine leere Liste', () => {
+    expect(games.expansionsOf(fluegelschlag.id)).toEqual([])
+  })
+
+  test('Ein neues Spiel kann eine Erweiterung sein', () => {
+    const { game } = expectOk(
+      games.add(name('Flügelschlag Europa'), count(5), details(fluegelschlag.id)),
+    )
+    expect(game.details.expansionOf?.equals(fluegelschlag.id)).toBe(true)
+  })
+
+  test('Ein vorhandenes Spiel kann zur Erweiterung werden und wieder aufhören, eine zu sein', () => {
+    const { collection } = expectOk(
+      games.change(dixit.id, name('Dixit'), count(3), details(fluegelschlag.id)),
+    )
+    expect(names(collection.expansionsOf(fluegelschlag.id))).toEqual(['Dixit'])
+
+    const back = expectOk(collection.change(dixit.id, name('Dixit'), count(3), details(null)))
+    expect(back.collection.expansionsOf(fluegelschlag.id)).toEqual([])
+  })
+
+  test('Das Grundspiel muss es in der Sammlung geben', () => {
+    const message = expectError(games.add(name('Monopoly'), count(4), details(GameId.create())))
+    expect(message).toBe('Das Grundspiel gibt es in der Sammlung nicht.')
+  })
+
+  test('Ein Spiel kann keine Erweiterung von sich selbst sein', () => {
+    const message = expectError(games.change(dixit.id, name('Dixit'), count(3), details(dixit.id)))
+    expect(message).toBe('Ein Spiel kann keine Erweiterung von sich selbst sein.')
+  })
+
+  test('Eine Erweiterung kann kein Grundspiel sein (nur eine Ebene)', () => {
+    const message = expectError(withExpansions.add(name('Monopoly'), count(4), details(dixit.id)))
+    expect(message).toBe(
+      '"Dixit" ist selbst eine Erweiterung und kann deshalb kein Grundspiel sein.',
+    )
+  })
+
+  test('Ein Spiel mit Erweiterungen kann selbst keine Erweiterung werden', () => {
+    const { collection } = expectOk(withExpansions.add(name('Monopoly'), count(4)))
+    const monopoly = collection.games.at(-1)?.id ?? null
+    const message = expectError(
+      collection.change(fluegelschlag.id, name('Flügelschlag'), count(1), details(monopoly)),
+    )
+    expect(message).toBe(
+      'Das Spiel hat selbst Erweiterungen und kann deshalb keine Erweiterung sein.',
+    )
+  })
+
+  test('Beim Löschen des Grundspiels werden seine Erweiterungen mit gelöscht', () => {
+    const collection = collectionOf([
+      { ...dixitData, expansionOf: fluegelschlagData.id },
+      fluegelschlagData,
+      azulData,
+    ])
+    expect(names(collection.remove(fluegelschlag.id).games)).toEqual(['Azul'])
+  })
+
+  test('Beim Löschen einer Erweiterung bleiben Grundspiel und andere Erweiterungen', () => {
+    expect(names(withExpansions.remove(dixit.id).games)).toEqual(['Flügelschlag', 'Azul'])
+  })
+
+  test('"Erweiterung von" bleibt beim Wiederherstellen erhalten', () => {
+    const data = [{ ...dixitData, expansionOf: fluegelschlagData.id }, fluegelschlagData]
+    expect(collectionOf(data).toData()).toEqual(data)
+  })
+
+  test.each<[GameData[], string]>([
+    [
+      [{ ...dixitData, expansionOf: azulData.id }],
+      'Spiel "Dixit": Das Grundspiel gibt es in der Sammlung nicht.',
+    ],
+    [
+      [{ ...dixitData, expansionOf: dixitData.id }],
+      'Spiel "Dixit": Ein Spiel kann keine Erweiterung von sich selbst sein.',
+    ],
+    [
+      [
+        { ...dixitData, expansionOf: azulData.id },
+        { ...azulData, expansionOf: fluegelschlagData.id },
+        fluegelschlagData,
+      ],
+      'Spiel "Dixit": "Azul" ist selbst eine Erweiterung und kann deshalb kein Grundspiel sein.',
+    ],
+    [
+      [{ ...dixitData, expansionOf: 'abc' }],
+      'Spiel "Dixit": Das Grundspiel hat keine gültige ID (abc).',
+    ],
+  ])('Ungültiges "Erweiterung von" in gespeicherten Daten wird erkannt (%#)', (data, expected) => {
+    expect(expectError(GameCollection.restore(data))).toBe(expected)
   })
 })
 

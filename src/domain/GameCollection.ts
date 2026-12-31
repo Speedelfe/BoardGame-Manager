@@ -53,7 +53,14 @@ export class GameCollection {
 
       games.push(new Game(id.value, name.value, playerCount.value, details.value))
     }
-    return ok(new GameCollection(games))
+
+    // Ob es das Grundspiel gibt, lässt sich erst prüfen, wenn alle Spiele da sind
+    const collection = new GameCollection(games)
+    for (const game of games) {
+      const problem = collection.expansionProblem(game.id, game.details.expansionOf)
+      if (problem !== null) return fail(`Spiel "${game.name.text}": ${problem}`)
+    }
+    return ok(collection)
   }
 
   // Die Sammlung als einfache Daten, zum Speichern
@@ -73,6 +80,7 @@ export class GameCollection {
       gameMode: game.details.mode,
       rating: game.details.rating?.value ?? null,
       shelfId: game.details.shelfId?.value ?? null,
+      expansionOf: game.details.expansionOf?.value ?? null,
       description: game.details.description,
       note: game.details.note,
     }))
@@ -90,6 +98,11 @@ export class GameCollection {
   // Alle Spiele, die in diesem Regal stehen, alphabetisch nach Namen
   gamesOnShelf(shelfId: ShelfId): Game[] {
     return this.sortedByName().filter((game) => game.details.shelfId?.equals(shelfId) ?? false)
+  }
+
+  // Alle Erweiterungen dieses Grundspiels, alphabetisch nach Namen
+  expansionsOf(baseId: GameId): Game[] {
+    return this.sortedByName().filter((game) => game.details.expansionOf?.equals(baseId) ?? false)
   }
 
   // Alle Spiele, die zu dieser Suche passen.
@@ -126,6 +139,10 @@ export class GameCollection {
     if (this.isNameTaken(name)) {
       return fail(nameTakenMessage(name))
     }
+    const expansionProblem = this.expansionProblem(null, details.expansionOf)
+    if (expansionProblem !== null) {
+      return fail(expansionProblem)
+    }
 
     const game = new Game(GameId.create(), name, playerCount, details)
     return ok({ collection: new GameCollection([...this.games, game]), game })
@@ -144,15 +161,45 @@ export class GameCollection {
     if (this.isNameTaken(name, id)) {
       return fail(nameTakenMessage(name))
     }
+    const expansionProblem = this.expansionProblem(id, details.expansionOf)
+    if (expansionProblem !== null) {
+      return fail(expansionProblem)
+    }
 
     const game = new Game(id, name, playerCount, details)
     const games = this.games.map((existing) => (existing.id.equals(id) ? game : existing))
     return ok({ collection: new GameCollection(games), game })
   }
 
-  // Spiel mit dieser ID entfernen. Gibt es das Spiel nicht, bleibt alles, wie es ist.
+  // Spiel mit dieser ID entfernen. Ist es ein Grundspiel, werden seine Erweiterungen mit entfernt,
+  // denn ohne Grundspiel kann man sie nicht spielen. Gibt es das Spiel nicht, bleibt alles, wie es ist.
   remove(id: GameId): GameCollection {
-    return new GameCollection(this.games.filter((game) => !game.id.equals(id)))
+    const isGone = (game: Game) =>
+      game.id.equals(id) || (game.details.expansionOf?.equals(id) ?? false)
+    return new GameCollection(this.games.filter((game) => !isGone(game)))
+  }
+
+  // Prüft "Erweiterung von" bei einem Spiel. Ohne Fehler ist das Ergebnis null.
+  // id ist die ID des Spiels, bei einem neuen Spiel null. baseId ist die ID des Grundspiels.
+  // Es gibt nur eine Ebene: Eine Erweiterung kann selbst keine Erweiterungen haben.
+  private expansionProblem(id: GameId | null, baseId: GameId | null): string | null {
+    if (baseId === null) {
+      return null
+    }
+    if (id !== null && baseId.equals(id)) {
+      return 'Ein Spiel kann keine Erweiterung von sich selbst sein.'
+    }
+    const base = this.findById(baseId)
+    if (base === null) {
+      return 'Das Grundspiel gibt es in der Sammlung nicht.'
+    }
+    if (base.details.expansionOf !== null) {
+      return `"${base.name.text}" ist selbst eine Erweiterung und kann deshalb kein Grundspiel sein.`
+    }
+    if (id !== null && this.expansionsOf(id).length > 0) {
+      return 'Das Spiel hat selbst Erweiterungen und kann deshalb keine Erweiterung sein.'
+    }
+    return null
   }
 }
 
@@ -275,6 +322,14 @@ function detailsFromData(entry: GameData): Result<GameDetails> {
     shelfId = result.value
   }
 
+  // Auch hier nur die Form der ID. Ob es das Grundspiel gibt, prüft "restore" danach.
+  let expansionOf: GameId | null = null
+  if (entry.expansionOf !== null) {
+    const result = GameId.fromString(entry.expansionOf)
+    if (!result.ok) return fail(`Das Grundspiel hat keine gültige ID (${entry.expansionOf}).`)
+    expansionOf = result.value
+  }
+
   return ok({
     playTime,
     lastPlayed,
@@ -282,6 +337,7 @@ function detailsFromData(entry: GameData): Result<GameDetails> {
     mode: mode.value,
     rating,
     shelfId,
+    expansionOf,
     description: cleanText(entry.description),
     note: cleanText(entry.note),
   })

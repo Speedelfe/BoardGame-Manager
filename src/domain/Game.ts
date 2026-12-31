@@ -20,6 +20,9 @@ export interface GameDetails {
   // Das Regal, in dem das Spiel steht. Gemerkt wird die ID des Regals, nicht sein Name:
   // So muss das Spiel nicht angefasst werden, wenn das Regal umbenannt wird.
   shelfId: ShelfId | null
+  // Ist das Spiel eine Erweiterung, steht hier die ID des Grundspiels
+  // (z.B. bei Smart 10 Nature die von Smart 10). Wie beim Regal wird die ID gemerkt, nicht der Name.
+  expansionOf: GameId | null
   // Was auf der Verpackung steht
   description: string | null
   // Eigene Erfahrungen und Tipps, z.B. "macht ab 5 Spielern am meisten Spaß"
@@ -34,6 +37,7 @@ export const noDetails: GameDetails = {
   mode: null,
   rating: null,
   shelfId: null,
+  expansionOf: null,
   description: null,
   note: null,
 }
@@ -83,6 +87,8 @@ export interface GameData {
   rating: number | null
   // ID des Regals, in dem das Spiel steht
   shelfId: string | null
+  // ID des Grundspiels, wenn das Spiel eine Erweiterung ist
+  expansionOf: string | null
   description: string | null
   // Eigene Notiz zum Spiel
   note: string | null

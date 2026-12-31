@@ -241,6 +241,7 @@ describe('Fehler beim Laden', () => {
     ['rating', '8'],
     ['note', 42],
     ['shelfId', 7],
+    ['expansionOf', 7],
     ['secondaryGenres', 'card'],
     ['secondaryGenres', [1, 2]],
     ['description', true],

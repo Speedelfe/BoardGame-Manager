@@ -95,6 +95,9 @@ export async function saveGame(
     mode: mode.value,
     rating: rating.value,
     shelfId: shelfId.value,
+    // Vorläufig: Das Formular hat noch kein Feld "Erweiterung von".
+    // Bis dahin behält ein bearbeitetes Spiel sein bisheriges Grundspiel.
+    expansionOf: input.editing?.details.expansionOf ?? null,
     description: cleanText(input.description),
     note: cleanText(input.note),
   }
