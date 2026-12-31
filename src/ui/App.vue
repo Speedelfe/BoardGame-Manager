@@ -134,6 +134,7 @@ const foundGames = computed<FoundGame[]>(() => {
       @change-description="manager.changeDescription($event)"
       @change-note="manager.changeNote($event)"
       @save="manager.saveForm()"
+      @save-and-next="manager.saveFormAndNext()"
       @cancel="manager.cancelForm()"
       @confirm-discard="manager.confirmDiscard()"
       @cancel-discard="manager.cancelDiscard()"

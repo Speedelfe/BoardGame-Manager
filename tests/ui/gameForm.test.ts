@@ -45,6 +45,7 @@ describe('Formular', () => {
       nameInput: '',
       playerCountMinInput: '',
       error: null,
+      savedBefore: null,
       editing: null,
     })
   })
@@ -55,6 +56,7 @@ describe('Formular', () => {
       nameInput: 'Dixit',
       playerCountMinInput: '3',
       error: null,
+      savedBefore: null,
       editing: dixit,
     })
   })
@@ -77,6 +79,7 @@ describe('Formular', () => {
       descriptionInput: 'Vögel sammeln.\nSchön ruhig.',
       noteInput: 'Zu zweit etwas zäh.',
       error: null,
+      savedBefore: null,
       editing: fluegelschlag,
     })
   })

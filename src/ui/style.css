@@ -354,3 +354,12 @@ textarea {
   font-family: Consolas, monospace;
   overflow-wrap: anywhere;
 }
+
+/* Bestätigung nach "Speichern & nächstes Spiel" */
+.saved-notice {
+  padding: 6px 8px;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}

@@ -8,12 +8,11 @@ Ist ein Feature fertig, bekommt es ein Häkchen und wandert nach „Erledigt“.
 In dieser Reihenfolge, bevor weitere Spiele eingetragen werden.
 Danach geht es mit dem Eintragen weiter (am besten in Etappen von 10–20 Spielen).
 
-1. [ ] Mehrere Spiele hintereinander eingeben: Knopf „Speichern & nächstes Spiel“, der speichert und direkt ein neues, leeres Formular öffnet (ohne Umweg über die Hauptansicht)
-2. [ ] Altersangabe bei Spielen, auch als Filter (z. B. „alle Spiele ab 16 Jahren“)
-3. [ ] Erweiterungen: Feld „Erweiterung von“ (Grundspiel aus der Sammlung wählen, z. B. Smart 10 Nature → Smart 10). Beim Grundspiel automatisch anzeigen, welche Erweiterungen es gibt; bei der Erweiterung, zu welchem Spiel sie gehört
+1. [ ] Altersangabe bei Spielen, auch als Filter (z. B. „alle Spiele ab 16 Jahren“)
+2. [ ] Erweiterungen: Feld „Erweiterung von“ (Grundspiel aus der Sammlung wählen, z. B. Smart 10 Nature → Smart 10). Beim Grundspiel automatisch anzeigen, welche Erweiterungen es gibt; bei der Erweiterung, zu welchem Spiel sie gehört
    - Noch klären: Erweiterungen in der Hauptliste unter dem Grundspiel einrücken? In „Spiel finden“ ausblenden? Was passiert beim Löschen des Grundspiels? (Vorschlag: nur eine Ebene, keine Erweiterung einer Erweiterung)
-4. [ ] Kombinierbare Spiele: Feld „Kombinierbar mit“ für eigenständige Spiele, die man auch zusammen spielen kann (z. B. Kakerlakensalat + Kakerlakensuppe). Die Verbindung wird automatisch bei beiden Spielen angezeigt
-5. [ ] Spiel kopieren: ein bestehendes Spiel als Vorlage für ein neues nehmen (z. B. für Erweiterungen, die viele Angaben mit dem Grundspiel gemeinsam haben)
+3. [ ] Kombinierbare Spiele: Feld „Kombinierbar mit“ für eigenständige Spiele, die man auch zusammen spielen kann (z. B. Kakerlakensalat + Kakerlakensuppe). Die Verbindung wird automatisch bei beiden Spielen angezeigt
+4. [ ] Spiel kopieren: ein bestehendes Spiel als Vorlage für ein neues nehmen (z. B. für Erweiterungen, die viele Angaben mit dem Grundspiel gemeinsam haben)
    - Noch klären: Was wird nicht mitkopiert? (Vorschlag: Name leer lassen bzw. „Kopie von …“; „Zuletzt gespielt“, Bewertung und Notiz nicht übernehmen)
 
 ## Später
@@ -36,3 +35,4 @@ Danach geht es mit dem Eintragen weiter (am besten in Etappen von 10–20 Spiele
 - [x] Eigene Bewertung von 1 bis 10
 - [x] Eigene Notiz neben der Beschreibung
 - [x] Backup-Funktion: Sicherung aller Daten (Spiele, Regale usw.) anlegen und bei Bedarf wiederherstellen (Bereich „Daten“)
+- [x] Mehrere Spiele hintereinander eingeben: Knopf „Speichern & nächstes Spiel“ (nur bei neuen Spielen, das neue Formular ist komplett leer)

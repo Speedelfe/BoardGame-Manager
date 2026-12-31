@@ -11,7 +11,8 @@ weiter erreichbar.
 
 ## Was die App kann
 
-- Spiele mit Name und Spieleranzahl (eine Zahl, von-bis oder nach oben offen) anlegen, bearbeiten und löschen
+- Spiele mit Name und Spieleranzahl (eine Zahl, von-bis oder nach oben offen) anlegen, bearbeiten und löschen.
+  Mit „Speichern & nächstes Spiel“ lassen sich mehrere neue Spiele hintereinander eintragen.
 - Freiwillig zu jedem Spiel: Spieldauer in Minuten (eine Zahl, von-bis oder nach oben offen), Genre und Nebengenres,
   der Spielmodus (kooperativ oder kompetitiv), eine eigene Bewertung von 1 bis 10, das Regal, zuletzt gespielt,
   eine Beschreibung (der Text von der Verpackung) und eine eigene Notiz (Erfahrungen und Tipps)
@@ -21,6 +22,7 @@ weiter erreichbar.
 - Ein passendes Spiel für eine Runde finden: nach Anzahl der Spieler, verfügbarer Zeit, Genres und Spielmodus suchen.
   Das am längsten nicht gespielte Spiel steht oben.
 - Die Sammlung automatisch in Dateien speichern und beim Start wieder laden
+- Backups der ganzen Sammlung anlegen und wiederherstellen (Bereich „Daten“, siehe unten)
 
 ## Wo die Sammlung gespeichert wird
 

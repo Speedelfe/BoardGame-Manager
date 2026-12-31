@@ -364,14 +364,16 @@ export function createGameManager(repositories: Repositories, startState: State 
     })
   }
 
-  async function saveForm(): Promise<void> {
+  // Speichert, was im Formular steht. Ergebnis ist die neue Sammlung mit dem gespeicherten Spiel,
+  // oder null, wenn es nicht geklappt hat: Dann steht die Fehlermeldung schon im Formular.
+  async function saveFormInput(): Promise<{ collection: GameCollection; game: Game } | null> {
     const { loadError, collection, shelves, form } = state.value
 
     if (loadError !== null) {
       setFormError(
         'Speichern ist gesperrt, weil die Spieleliste beim Start nicht gelesen werden konnte.',
       )
-      return
+      return null
     }
 
     const saved = await saveGame(repository, collection, shelves, {
@@ -395,14 +397,40 @@ export function createGameManager(repositories: Repositories, startState: State 
 
     if (!saved.ok) {
       setFormError(saved.error)
-      return
+      return null
     }
+    return saved.value
+  }
+
+  // Klick auf "Speichern"
+  async function saveForm(): Promise<void> {
+    const saved = await saveFormInput()
+    if (saved === null) return
+
     // Formular schließen und das gespeicherte Spiel gleich anzeigen
     change({
-      collection: saved.value.collection,
-      chosenGame: saved.value.game,
+      collection: saved.collection,
+      chosenGame: saved.game,
       formOpen: false,
       form: emptyForm(),
+      pending: null,
+    })
+  }
+
+  // Klick auf "Speichern & nächstes Spiel" (nur bei einem neuen Spiel):
+  // speichern und gleich ein leeres Formular für das nächste Spiel zeigen.
+  // Darüber steht, welches Spiel gerade gespeichert wurde.
+  async function saveFormAndNext(): Promise<void> {
+    if (state.value.form.editing !== null) return
+
+    const saved = await saveFormInput()
+    if (saved === null) return
+
+    change({
+      collection: saved.collection,
+      chosenGame: null,
+      formOpen: true,
+      form: { ...emptyForm(), savedBefore: saved.game.name.text },
       pending: null,
     })
   }
@@ -499,6 +527,7 @@ export function createGameManager(repositories: Repositories, startState: State 
     cancelForm,
     // Alles, was speichert, läuft mit der Sperre: nie zwei Speichervorgänge auf einmal
     saveForm: () => whileSaving(state, saveForm),
+    saveFormAndNext: () => whileSaving(state, saveFormAndNext),
     markChosenGamePlayedToday: () => whileSaving(state, markChosenGamePlayedToday),
     askDeleteChosenGame,
     cancelDelete,

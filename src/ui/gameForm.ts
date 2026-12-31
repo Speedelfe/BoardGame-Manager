@@ -32,6 +32,9 @@ export interface GameForm {
   descriptionInput: string
   noteInput: string
   error: string | null
+  // Name des Spiels, das gerade mit "Speichern & nächstes Spiel" gespeichert wurde.
+  // Steht als Bestätigung über dem neuen, leeren Formular. null = keine Meldung.
+  savedBefore: string | null
   // null = neues Spiel anlegen, sonst das Spiel, das bearbeitet wird (so wie es vorher war)
   editing: Game | null
 }
@@ -55,6 +58,7 @@ export function emptyForm(): GameForm {
     descriptionInput: '',
     noteInput: '',
     error: null,
+    savedBefore: null,
     editing: null,
   }
 }
@@ -81,6 +85,7 @@ export function formFromGame(game: Game): GameForm {
     descriptionInput: description ?? '',
     noteInput: note ?? '',
     error: null,
+    savedBefore: null,
     editing: game,
   }
 }

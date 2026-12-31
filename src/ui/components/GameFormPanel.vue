@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { nextTick, ref, watch } from 'vue'
+
 import { genreNames, genres, type Genre } from '../../domain/GameGenres'
 import { gameModeNames, gameModes, type GameMode } from '../../domain/GameMode'
 import { todayIsoDate } from '../../domain/LastPlayed'
@@ -16,7 +18,7 @@ import {
 // askDiscard = true: statt Speichern/Abbrechen wird "Änderungen verwerfen?" gefragt
 // shelves: die Regale für die Auswahlliste, schon in der Reihenfolge der Anzeige
 // saving = true: Es wird gerade gespeichert, "Speichern" ist so lange ausgegraut
-defineProps<{
+const props = defineProps<{
   form: GameForm
   shelves: Shelf[]
   askDiscard: boolean
@@ -40,6 +42,7 @@ const emit = defineEmits<{
   changeDescription: [text: string]
   changeNote: [text: string]
   save: []
+  saveAndNext: []
   cancel: []
   confirmDiscard: []
   cancelDiscard: []
@@ -47,6 +50,18 @@ const emit = defineEmits<{
 
 // Der Kalender bietet keine Tage in der Zukunft an
 const today = todayIsoDate()
+
+// Nach "Speichern & nächstes Spiel" steht der Cursor gleich wieder im Feld "Spielname",
+// damit man ohne Klick weitertippen kann
+const nameInput = ref<HTMLInputElement | null>(null)
+watch(
+  () => props.form.savedBefore,
+  async (savedBefore) => {
+    if (savedBefore === null) return
+    await nextTick()
+    nameInput.value?.focus()
+  },
+)
 
 // Der eingetippte Text aus einem Eingabefeld (auch Auswahlliste und mehrzeiliges Textfeld)
 function textOf(event: Event): string {
@@ -70,6 +85,11 @@ function isChecked(event: Event): boolean {
       }}
     </h2>
 
+    <!-- Bestätigung nach "Speichern & nächstes Spiel" -->
+    <p v-if="form.savedBefore !== null" class="saved-notice">
+      „{{ form.savedBefore }}“ wurde gespeichert. Weiter mit dem nächsten Spiel.
+    </p>
+
     <!-- Zwei Spalten: links Name, Beschreibung, Notiz, Regal und Datum,
          rechts Spieleranzahl, Spieldauer, Genres, Spielmodus und Bewertung -->
     <div class="form-columns">
@@ -77,6 +97,7 @@ function isChecked(event: Event): boolean {
         <label for="game-name">Spielname</label>
         <input
           id="game-name"
+          ref="nameInput"
           type="text"
           placeholder="Spielname"
           :value="form.nameInput"
@@ -242,6 +263,15 @@ function isChecked(event: Event): boolean {
     </template>
     <div v-else class="buttons">
       <button type="submit" :disabled="saving">Speichern</button>
+      <!-- Nur bei einem neuen Spiel: speichern und gleich das nächste eintragen -->
+      <button
+        v-if="form.editing === null"
+        type="button"
+        :disabled="saving"
+        @click="emit('saveAndNext')"
+      >
+        Speichern &amp; nächstes Spiel
+      </button>
       <button type="button" @click="emit('cancel')">Abbrechen</button>
     </div>
   </form>

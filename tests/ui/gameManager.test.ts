@@ -358,6 +358,98 @@ describe('Speichern', () => {
     }))
 })
 
+describe('Speichern & nächstes Spiel', () => {
+  test('Speichert das Spiel und zeigt ein leeres Formular mit Bestätigung', () =>
+    withTestFolder(async (folder) => {
+      const path = join(folder, 'games.json')
+      const manager = managerWith(new JsonFileGameRepository(path))
+      manager.showNewGame()
+      manager.changeName('Monopoly')
+      manager.changePlayerCountMin('4')
+      manager.changeShelf(bueroShelf.id.value)
+      await manager.saveFormAndNext()
+
+      const state = manager.state.value
+      expect(names(state.collection.games)).toEqual(['Dixit', 'Azul', 'Flügelschlag', 'Monopoly'])
+      expect(await loadFrom(path)).toEqual(state.collection)
+      expect(state.formOpen).toBe(true)
+      expect(state.chosenGame).toBeNull()
+      // Komplett leer, auch das Regal wird nicht übernommen
+      expect(state.form).toEqual({ ...emptyForm(), savedBefore: 'Monopoly' })
+    }))
+
+  test('Das leere Formular gilt nicht als ungespeicherte Eingabe', async () => {
+    const manager = managerWith(new MemoryGameRepository())
+    manager.showNewGame()
+    manager.changeName('Monopoly')
+    manager.changePlayerCountMin('4')
+    await manager.saveFormAndNext()
+
+    manager.showDetail(dixit)
+    expect(manager.state.value.pending).toBeNull()
+    expect(manager.state.value.chosenGame).toBe(dixit)
+  })
+
+  test('Mehrere Spiele hintereinander: die Bestätigung nennt immer das letzte', async () => {
+    const manager = managerWith(new MemoryGameRepository())
+    manager.showNewGame()
+    manager.changeName('Monopoly')
+    manager.changePlayerCountMin('4')
+    await manager.saveFormAndNext()
+    manager.changeName('Uno')
+    manager.changePlayerCountMin('2')
+    await manager.saveFormAndNext()
+
+    const state = manager.state.value
+    expect(names(state.collection.games)).toEqual([
+      'Dixit',
+      'Azul',
+      'Flügelschlag',
+      'Monopoly',
+      'Uno',
+    ])
+    expect(state.form.savedBefore).toBe('Uno')
+  })
+
+  test('Mit "Speichern" danach wird das Formular wie gewohnt geschlossen', async () => {
+    const manager = managerWith(new MemoryGameRepository())
+    manager.showNewGame()
+    manager.changeName('Monopoly')
+    manager.changePlayerCountMin('4')
+    await manager.saveFormAndNext()
+    manager.changeName('Uno')
+    manager.changePlayerCountMin('2')
+    await manager.saveForm()
+
+    expect(manager.state.value.formOpen).toBe(false)
+    expect(manager.state.value.chosenGame?.name.text).toBe('Uno')
+  })
+
+  test('Bei ungültigen Eingaben bleibt alles stehen und der Fehler wird gezeigt', async () => {
+    const repository = new MemoryGameRepository()
+    const manager = managerWith(repository)
+    manager.showNewGame()
+    manager.changeName('Dixit') // gibt es schon
+    manager.changePlayerCountMin('4')
+    await manager.saveFormAndNext()
+
+    const state = manager.state.value
+    expect(state.form.error).toBe('Das Spiel "Dixit" gibt es schon.')
+    expect(state.form.nameInput).toBe('Dixit')
+    expect(state.form.savedBefore).toBeNull()
+    expect(repository.saveCount).toBe(0)
+  })
+
+  test('Beim Bearbeiten eines Spiels macht der Knopf nichts', async () => {
+    const repository = new MemoryGameRepository()
+    const manager = editingDixitWithChanges(repository)
+    await manager.saveFormAndNext()
+
+    expect(repository.saveCount).toBe(0)
+    expect(manager.state.value.form.nameInput).toBe('Dixit Odyssey')
+  })
+})
+
 describe('Ungespeicherte Eingaben: "Änderungen verwerfen?"', () => {
   test('Anderes Spiel anklicken mit ungespeicherten Eingaben fragt erst nach', () => {
     const manager = editingDixitWithChanges()
