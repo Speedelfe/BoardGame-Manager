@@ -19,7 +19,15 @@ import {
   withPlayTimeOpenEnded,
   withSecondaryGenreToggled,
 } from '../../src/ui/gameForm'
-import { azul, collectionOf, dixit, dixitData, fluegelschlag, sofaShelfData } from '../testData'
+import {
+  azul,
+  collectionOf,
+  dixit,
+  dixitData,
+  fluegelschlag,
+  fluegelschlagData,
+  sofaShelfData,
+} from '../testData'
 
 // "bis" und "nach oben offen" der Spieleranzahl und die freiwilligen Felder, alle leer
 const noDetailInputs = {
@@ -34,6 +42,7 @@ const noDetailInputs = {
   gameModeInput: '',
   ratingInput: '',
   shelfIdInput: '',
+  expansionOfInput: '',
   descriptionInput: '',
   noteInput: '',
 }
@@ -76,12 +85,22 @@ describe('Formular', () => {
       gameModeInput: 'competitive',
       ratingInput: '8',
       shelfIdInput: sofaShelfData.id,
+      expansionOfInput: '',
       descriptionInput: 'Vögel sammeln.\nSchön ruhig.',
       noteInput: 'Zu zweit etwas zäh.',
       error: null,
       savedBefore: null,
       editing: fluegelschlag,
     })
+  })
+
+  test('Bei einer Erweiterung steht das Grundspiel im Formular', () => {
+    const collection = collectionOf([
+      fluegelschlagData,
+      { ...dixitData, expansionOf: fluegelschlagData.id },
+    ])
+    const expansion = collection.findById(dixit.id)
+    expect(expansion && formFromGame(expansion).expansionOfInput).toBe(fluegelschlagData.id)
   })
 
   test('Eine einzelne Spieldauer füllt nur "von"', () => {
@@ -286,6 +305,7 @@ describe('Ungespeicherte Eingaben erkennen', () => {
     { ratingInput: '' },
     { secondaryGenresInput: ['strategy' as const] },
     { shelfIdInput: '' },
+    { expansionOfInput: azul.id.value },
     { descriptionInput: 'Anders' },
     { noteInput: 'Neue Notiz' },
     { noteInput: '' },

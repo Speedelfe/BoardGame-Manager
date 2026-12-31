@@ -356,6 +356,13 @@ textarea {
 }
 
 /* Bestätigung nach "Speichern & nächstes Spiel" */
+/* Kurzer Hinweis unter einem Eingabefeld, z.B. warum es gesperrt ist */
+.field-hint {
+  margin: 0;
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+
 .saved-notice {
   padding: 6px 8px;
   background: var(--surface);

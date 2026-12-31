@@ -31,6 +31,7 @@ const noDetailsInput = {
   gameMode: '',
   rating: '',
   shelfId: '',
+  expansionOf: '',
   description: '',
   note: '',
 }
@@ -209,6 +210,38 @@ describe('Freiwillige Angaben speichern', () => {
       )
     },
   )
+
+  test('Das gewählte Grundspiel wird übernommen', async () => {
+    const { game } = expectOk(await saveWithDetails({ expansionOf: fluegelschlag.id.value }))
+    expect(game.details.expansionOf?.equals(fluegelschlag.id)).toBe(true)
+  })
+
+  test('Ohne gewähltes Grundspiel ist das Spiel keine Erweiterung', async () => {
+    const { game } = expectOk(await saveWithDetails({ expansionOf: '' }))
+    expect(game.details.expansionOf).toBeNull()
+  })
+
+  test.each(['cccccccc-cccc-cccc-cccc-cccccccccccc', 'quatsch'])(
+    'Ein Grundspiel, das es nicht gibt ("%s"), wird abgelehnt',
+    async (expansionOf) => {
+      expect(expectError(await saveWithDetails({ expansionOf }))).toBe(
+        'Das gewählte Grundspiel gibt es nicht mehr.',
+      )
+    },
+  )
+
+  test('Die Regeln der Sammlung für Erweiterungen gelten auch beim Speichern', async () => {
+    const message = expectError(
+      await saveGame(new MemoryGameRepository(), games, shelves, {
+        ...singleInput,
+        editing: dixit,
+        name: 'Dixit',
+        playerCountMin: '3',
+        expansionOf: dixit.id.value,
+      }),
+    )
+    expect(message).toBe('Ein Spiel kann keine Erweiterung von sich selbst sein.')
+  })
 
   test('Spieldauer nach oben offen wird übernommen', async () => {
     const { game } = expectOk(await saveWithDetails({ playTimeMin: '60', playTimeOpenEnded: true }))

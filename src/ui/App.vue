@@ -50,6 +50,17 @@ function shelfNameOf(game: Game | null): string | null {
 
 const chosenGameShelfName = computed(() => shelfNameOf(state.value.chosenGame))
 
+// Für "Erweiterung von" im Formular: die möglichen Grundspiele (ohne das Spiel, das bearbeitet wird)
+// und die Erweiterungen, die das bearbeitete Spiel selbst schon hat
+const formEditingId = computed(() => state.value.form.editing?.id ?? null)
+const formBaseGames = computed(() =>
+  state.value.collection.possibleBaseGames(formEditingId.value),
+)
+const formExpansions = computed(() => {
+  const id = formEditingId.value
+  return id === null ? [] : state.value.collection.expansionsOf(id)
+})
+
 // Der Stand der Ansicht "Spiel finden"
 const findView = computed(() => state.value.findView)
 
@@ -116,6 +127,8 @@ const foundGames = computed<FoundGame[]>(() => {
       v-if="state.formOpen"
       :form="state.form"
       :shelves="shelves"
+      :base-games="formBaseGames"
+      :expansions="formExpansions"
       :ask-discard="state.pending !== null"
       :saving="state.saving"
       @change-name="manager.changeName($event)"
@@ -131,6 +144,7 @@ const foundGames = computed<FoundGame[]>(() => {
       @toggle-game-mode="manager.toggleGameMode($event)"
       @change-rating="manager.changeRating($event)"
       @change-shelf="manager.changeShelf($event)"
+      @change-expansion-of="manager.changeExpansionOf($event)"
       @change-description="manager.changeDescription($event)"
       @change-note="manager.changeNote($event)"
       @save="manager.saveForm()"

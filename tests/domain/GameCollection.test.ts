@@ -130,6 +130,15 @@ describe('Erweiterungen', () => {
     expect(games.expansionsOf(fluegelschlag.id)).toEqual([])
   })
 
+  test('Als Grundspiel kommen nur Spiele in Frage, die selbst keine Erweiterung sind', () => {
+    expect(names(withExpansions.possibleBaseGames())).toEqual(['Flügelschlag'])
+    expect(names(games.possibleBaseGames())).toEqual(['Azul', 'Dixit', 'Flügelschlag'])
+  })
+
+  test('Das bearbeitete Spiel kommt nicht als sein eigenes Grundspiel in Frage', () => {
+    expect(names(games.possibleBaseGames(azul.id))).toEqual(['Dixit', 'Flügelschlag'])
+  })
+
   test('Ein neues Spiel kann eine Erweiterung sein', () => {
     const { game } = expectOk(
       games.add(name('Flügelschlag Europa'), count(5), details(fluegelschlag.id)),

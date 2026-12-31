@@ -1,6 +1,7 @@
 import { cleanText, type Game, type GameDetails } from '../domain/Game'
 import type { ChangedCollection, GameCollection } from '../domain/GameCollection'
 import { GameGenres } from '../domain/GameGenres'
+import { GameId } from '../domain/GameId'
 import { gameModeFromText } from '../domain/GameMode'
 import { GameName } from '../domain/GameName'
 import type { GameRepository } from '../domain/GameRepository'
@@ -35,6 +36,8 @@ export interface GameInput {
   rating: string
   // ID des gewählten Regals
   shelfId: string
+  // ID des gewählten Grundspiels, wenn das Spiel eine Erweiterung ist
+  expansionOf: string
   description: string
   note: string
 }
@@ -88,6 +91,10 @@ export async function saveGame(
   const shelfId = chosenShelfId(shelves, input.shelfId)
   if (!shelfId.ok) return shelfId
 
+  // Die Regeln für Erweiterungen (z.B. nur eine Ebene) prüft danach die Sammlung
+  const expansionOf = chosenBaseGameId(collection, input.expansionOf)
+  if (!expansionOf.ok) return expansionOf
+
   const details: GameDetails = {
     playTime: playTime.value,
     lastPlayed: lastPlayed.value,
@@ -95,9 +102,7 @@ export async function saveGame(
     mode: mode.value,
     rating: rating.value,
     shelfId: shelfId.value,
-    // Vorläufig: Das Formular hat noch kein Feld "Erweiterung von".
-    // Bis dahin behält ein bearbeitetes Spiel sein bisheriges Grundspiel.
-    expansionOf: input.editing?.details.expansionOf ?? null,
+    expansionOf: expansionOf.value,
     description: cleanText(input.description),
     note: cleanText(input.note),
   }
@@ -126,6 +131,20 @@ function chosenShelfId(shelves: ShelfCollection, input: string): Result<ShelfId 
   const id = ShelfId.fromString(input)
   if (!id.ok || shelves.findById(id.value) === null) {
     return fail('Das gewählte Regal gibt es nicht mehr.')
+  }
+  return id
+}
+
+// Die ID des gewählten Grundspiels. Freiwillig: Ist nichts gewählt, ist das Spiel keine Erweiterung.
+// Ein Grundspiel, das es nicht (mehr) gibt, wird abgelehnt.
+function chosenBaseGameId(collection: GameCollection, input: string): Result<GameId | null> {
+  if (input === '') {
+    return ok(null)
+  }
+
+  const id = GameId.fromString(input)
+  if (!id.ok || collection.findById(id.value) === null) {
+    return fail('Das gewählte Grundspiel gibt es nicht mehr.')
   }
   return id
 }

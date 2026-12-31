@@ -29,6 +29,8 @@ export interface GameForm {
   ratingInput: string
   // ID des gewählten Regals, leer = kein Regal
   shelfIdInput: string
+  // ID des Grundspiels bei "Erweiterung von", leer = keine Erweiterung
+  expansionOfInput: string
   descriptionInput: string
   noteInput: string
   error: string | null
@@ -55,6 +57,7 @@ export function emptyForm(): GameForm {
     gameModeInput: '',
     ratingInput: '',
     shelfIdInput: '',
+    expansionOfInput: '',
     descriptionInput: '',
     noteInput: '',
     error: null,
@@ -66,7 +69,7 @@ export function emptyForm(): GameForm {
 // Formular mit den Daten eines vorhandenen Spiels, zum Bearbeiten
 export function formFromGame(game: Game): GameForm {
   const { playTime, lastPlayed, genres: gameGenres, mode, rating, shelfId } = game.details
-  const { description, note } = game.details
+  const { expansionOf, description, note } = game.details
 
   return {
     nameInput: game.name.text,
@@ -82,6 +85,7 @@ export function formFromGame(game: Game): GameForm {
     gameModeInput: mode ?? '',
     ratingInput: rating === null ? '' : String(rating.value),
     shelfIdInput: shelfId?.value ?? '',
+    expansionOfInput: expansionOf?.value ?? '',
     descriptionInput: description ?? '',
     noteInput: note ?? '',
     error: null,
@@ -109,6 +113,7 @@ export function formHasChanges(form: GameForm): boolean {
     form.gameModeInput !== original.gameModeInput ||
     form.ratingInput !== original.ratingInput ||
     form.shelfIdInput !== original.shelfIdInput ||
+    form.expansionOfInput !== original.expansionOfInput ||
     form.descriptionInput !== original.descriptionInput ||
     form.noteInput !== original.noteInput
   )

@@ -105,6 +105,15 @@ export class GameCollection {
     return this.sortedByName().filter((game) => game.details.expansionOf?.equals(baseId) ?? false)
   }
 
+  // Die Spiele, die als Grundspiel für "Erweiterung von" in Frage kommen, alphabetisch nach Namen:
+  // alle, die selbst keine Erweiterung sind. Das Spiel, das gerade bearbeitet wird ("except"),
+  // ist nicht dabei, denn es kann keine Erweiterung von sich selbst sein.
+  possibleBaseGames(except: GameId | null = null): Game[] {
+    return this.sortedByName().filter(
+      (game) => game.details.expansionOf === null && !(except !== null && game.id.equals(except)),
+    )
+  }
+
   // Alle Spiele, die zu dieser Suche passen.
   // Reihenfolge: zuerst die Spiele ohne Datum bei "zuletzt gespielt", dann das am längsten
   // nicht gespielte zuerst. Bei Gleichstand alphabetisch nach Namen.

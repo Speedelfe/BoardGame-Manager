@@ -346,6 +346,12 @@ export function createGameManager(repositories: Repositories, startState: State 
     changeForm({ ...state.value.form, shelfIdInput: shelfId })
   }
 
+  // Grundspiel bei "Erweiterung von" auswählen. Der Text ist die ID des Grundspiels,
+  // leer = keine Erweiterung.
+  function changeExpansionOf(baseId: string): void {
+    changeForm({ ...state.value.form, expansionOfInput: baseId })
+  }
+
   function changeDescription(text: string): void {
     changeForm({ ...state.value.form, descriptionInput: text })
   }
@@ -391,6 +397,7 @@ export function createGameManager(repositories: Repositories, startState: State 
       gameMode: form.gameModeInput,
       rating: form.ratingInput,
       shelfId: form.shelfIdInput,
+      expansionOf: form.expansionOfInput,
       description: form.descriptionInput,
       note: form.noteInput,
     })
@@ -522,6 +529,7 @@ export function createGameManager(repositories: Repositories, startState: State 
     toggleGameMode,
     changeRating,
     changeShelf,
+    changeExpansionOf,
     changeDescription,
     changeNote,
     cancelForm,

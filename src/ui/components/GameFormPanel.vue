@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 
+import type { Game } from '../../domain/Game'
 import { genreNames, genres, type Genre } from '../../domain/GameGenres'
 import { gameModeNames, gameModes, type GameMode } from '../../domain/GameMode'
 import { todayIsoDate } from '../../domain/LastPlayed'
@@ -17,10 +18,15 @@ import {
 
 // askDiscard = true: statt Speichern/Abbrechen wird "Änderungen verwerfen?" gefragt
 // shelves: die Regale für die Auswahlliste, schon in der Reihenfolge der Anzeige
+// baseGames: die Spiele, die als Grundspiel für "Erweiterung von" in Frage kommen, schon sortiert
+// expansions: die Erweiterungen des Spiels, das bearbeitet wird (bei einem neuen Spiel leer).
+//   Hat das Spiel welche, kann es selbst keine Erweiterung sein, die Auswahl ist dann gesperrt.
 // saving = true: Es wird gerade gespeichert, "Speichern" ist so lange ausgegraut
 const props = defineProps<{
   form: GameForm
   shelves: Shelf[]
+  baseGames: Game[]
+  expansions: Game[]
   askDiscard: boolean
   saving: boolean
 }>()
@@ -39,6 +45,7 @@ const emit = defineEmits<{
   toggleGameMode: [mode: GameMode]
   changeRating: [text: string]
   changeShelf: [shelfId: string]
+  changeExpansionOf: [baseId: string]
   changeDescription: [text: string]
   changeNote: [text: string]
   save: []
@@ -103,6 +110,24 @@ function isChecked(event: Event): boolean {
           :value="form.nameInput"
           @input="emit('changeName', textOf($event))"
         />
+
+        <!-- Grundspiel wählen, z.B. bei Smart 10 Nature das Spiel Smart 10.
+             Es gibt nur eine Ebene: Ein Spiel mit eigenen Erweiterungen kann keine Erweiterung sein. -->
+        <label for="expansion-of">Erweiterung von (freiwillig)</label>
+        <select
+          id="expansion-of"
+          :value="form.expansionOfInput"
+          :disabled="expansions.length > 0"
+          @change="emit('changeExpansionOf', textOf($event))"
+        >
+          <option value="">keine Erweiterung (eigenständiges Spiel)</option>
+          <option v-for="game in baseGames" :key="game.id.value" :value="game.id.value">
+            {{ game.name.text }}
+          </option>
+        </select>
+        <p v-if="expansions.length > 0" class="field-hint">
+          Das Spiel hat selbst Erweiterungen und kann deshalb keine Erweiterung sein.
+        </p>
 
         <!-- Die Höhe steht in style.css. Das Feld lässt sich an der Ecke größer ziehen. -->
         <label for="description">Beschreibung (freiwillig)</label>
