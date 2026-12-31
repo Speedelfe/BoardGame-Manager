@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { join, resolve } from 'node:path'
 
 import { registerBackupHandlers } from '../infrastructure/ipc/registerBackupHandlers'
@@ -41,11 +41,14 @@ registerBackupHandlers(ipcMain, {
 })
 
 function createWindow(): void {
+  // So groß, dass das ganze Spiel-Formular samt Knöpfen ohne Rollbalken hineinpasst.
+  // Auf kleinen Bildschirmen höchstens so groß wie der freie Platz (ohne Taskleiste).
+  const freeSpace = screen.getPrimaryDisplay().workAreaSize
+
   const window = new BrowserWindow({
     title: 'Boardgame Manager',
-    // So groß, dass Formular und Details eines Spiels ohne Rollbalken hineinpassen
-    width: 1000,
-    height: 760,
+    width: Math.min(1100, freeSpace.width),
+    height: Math.min(940, freeSpace.height),
     backgroundColor: '#1e1e1e',
     autoHideMenuBar: true,
     webPreferences: {
