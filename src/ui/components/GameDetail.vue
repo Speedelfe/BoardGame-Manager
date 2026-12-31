@@ -5,6 +5,7 @@ import type { Game } from '../../domain/Game'
 import { genreNames } from '../../domain/GameGenres'
 import { gameModeNames } from '../../domain/GameMode'
 import { todayIsoDate } from '../../domain/LastPlayed'
+import { deleteQuestion } from '../deleteQuestion'
 import type { DeleteState } from '../gameManager'
 
 // shelfName: der Name des Regals, in dem das Spiel steht. Das Spiel selbst kennt nur die ID des Regals.
@@ -92,7 +93,7 @@ defineEmits<{
     <div class="buttons">
       <!-- Löschen in zwei Schritten: erst nachfragen -->
       <template v-if="deleteState.kind === 'confirming'">
-        <span>Wirklich löschen?</span>
+        <span>{{ deleteQuestion(expansions) }}</span>
         <button :disabled="saving" @click="$emit('confirmDelete')">Ja, löschen</button>
         <button @click="$emit('cancelDelete')">Abbrechen</button>
       </template>
