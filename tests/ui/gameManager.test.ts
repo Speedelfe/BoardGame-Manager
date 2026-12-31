@@ -23,6 +23,7 @@ import {
   bueroShelf,
   dixit,
   expectOk,
+  FakeBackupApi,
   games,
   MemoryGameRepository,
   MemoryShelfRepository,
@@ -39,7 +40,11 @@ function stateWith(collection: GameCollection, changes: Partial<State> = {}): St
 // Repositorys für den Programmablauf: die Spiele wie angegeben,
 // die beiden Beispielregale nur im Arbeitsspeicher
 function repositoriesWith(gameRepository: GameRepository): Repositories {
-  return { games: gameRepository, shelves: new MemoryShelfRepository(shelves) }
+  return {
+    games: gameRepository,
+    shelves: new MemoryShelfRepository(shelves),
+    backup: new FakeBackupApi(),
+  }
 }
 
 // Repositorys, die Spiele und Regale in Dateien in diesem Ordner speichern, wie in der echten App
@@ -47,6 +52,7 @@ function fileRepositories(folder: string): Repositories {
   return {
     games: new JsonFileGameRepository(join(folder, 'games.json')),
     shelves: new JsonFileShelfRepository(join(folder, 'shelves.json')),
+    backup: new FakeBackupApi(),
   }
 }
 

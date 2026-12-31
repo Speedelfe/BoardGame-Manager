@@ -6,6 +6,7 @@ import { emptyFindForm } from '../../src/ui/findActions'
 import { createGameManager, initialState, type State } from '../../src/ui/gameManager'
 import {
   dixit,
+  FakeBackupApi,
   games,
   MemoryGameRepository,
   MemoryShelfRepository,
@@ -20,7 +21,11 @@ import {
 // - Flügelschlag: 1–5 Spieler, 40–70 Minuten, Enginebuilder (dazu Strategie und Karten), kompetitiv
 function managerWith(changes: Partial<State> = {}) {
   return createGameManager(
-    { games: new MemoryGameRepository(games), shelves: new MemoryShelfRepository(shelves) },
+    {
+      games: new MemoryGameRepository(games),
+      shelves: new MemoryShelfRepository(shelves),
+      backup: new FakeBackupApi(),
+    },
     { ...initialState(), collection: games, shelves, ...changes },
   )
 }

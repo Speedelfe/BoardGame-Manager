@@ -11,6 +11,8 @@ import type { GameMode } from '../domain/GameMode'
 import type { GameRepository } from '../domain/GameRepository'
 import { ShelfCollection } from '../domain/ShelfCollection'
 import type { ShelfRepository } from '../domain/ShelfRepository'
+import type { BackupApi } from '../infrastructure/ipc/backupApi'
+import { createBackupActions, initialBackupView, type BackupViewState } from './backupActions'
 import { createFindActions, initialFindView, type FindViewState } from './findActions'
 import {
   emptyForm,
@@ -43,15 +45,19 @@ export type PendingAction =
   | { kind: 'showNewGame' }
   | { kind: 'showShelves' }
   | { kind: 'showFind' }
+  | { kind: 'showData' }
 
 // Der gesamte Stand der Oberfläche
 export interface State {
-  // Welche Ansicht gerade zu sehen ist: die Spiele, die Regale oder die Suche "Spiel finden"
-  view: 'games' | 'shelves' | 'find'
+  // Welche Ansicht gerade zu sehen ist: die Spiele, die Regale, die Suche "Spiel finden"
+  // oder den Bereich "Daten" mit den Backups
+  view: 'games' | 'shelves' | 'find' | 'data'
   // Der Stand der Ansicht "Regale" (siehe shelfActions.ts)
   shelfView: ShelfViewState
   // Der Stand der Ansicht "Spiel finden" (siehe findActions.ts)
   findView: FindViewState
+  // Der Stand der Ansicht "Daten" (siehe backupActions.ts)
+  backupView: BackupViewState
   collection: GameCollection
   // Die Regale, in denen Spiele stehen können
   shelves: ShelfCollection
@@ -72,6 +78,7 @@ export function initialState(): State {
     view: 'games',
     shelfView: initialShelfView(),
     findView: initialFindView(),
+    backupView: initialBackupView(),
     collection: GameCollection.empty(),
     shelves: ShelfCollection.empty(),
     chosenGame: null,
@@ -88,6 +95,8 @@ export function initialState(): State {
 export interface Repositories {
   games: GameRepository
   shelves: ShelfRepository
+  // Backups anlegen und wiederherstellen (das macht der Hintergrundteil)
+  backup: BackupApi
 }
 
 export type GameManager = ReturnType<typeof createGameManager>
@@ -96,7 +105,7 @@ export type GameManager = ReturnType<typeof createGameManager>
 // und macht aus dem alten Stand einen neuen. Der Stand wird nie verändert, sondern immer ersetzt.
 // Die Vue-Komponenten zeigen nur den Stand an und rufen diese Funktionen auf.
 export function createGameManager(repositories: Repositories, startState: State = initialState()) {
-  const { games: repository, shelves: shelfRepository } = repositories
+  const { games: repository, shelves: shelfRepository, backup: backupApi } = repositories
   const state: ShallowRef<State> = shallowRef(startState)
 
   // Ein paar Felder des Stands ersetzen, der Rest bleibt
@@ -176,8 +185,10 @@ export function createGameManager(repositories: Repositories, startState: State 
       showNewGame()
     } else if (pending.kind === 'showShelves') {
       showShelves()
-    } else {
+    } else if (pending.kind === 'showFind') {
       showFind()
+    } else {
+      showData()
     }
   }
 
@@ -215,6 +226,26 @@ export function createGameManager(repositories: Repositories, startState: State 
     // Offene Formulare für Spiele und Regale werden geschlossen. Die Auswahl bleibt jeweils.
     change({
       view: 'find',
+      shelfView: closedShelfView(),
+      formOpen: false,
+      form: emptyForm(),
+      deleteState: { kind: 'notAsked' },
+      pending: null,
+    })
+  }
+
+  // Klick auf "Daten" in der Menüleiste: zum Bereich mit den Backups wechseln.
+  // Eine Meldung vom letzten Besuch (z. B. "Backup angelegt") steht dann nicht mehr da.
+  function showData(): void {
+    // Ungespeicherte Eingaben im Spiel-Formular: erst nachfragen
+    if (hasUnsavedInput()) {
+      change({ pending: { kind: 'showData' } })
+      return
+    }
+    // Wie bei "Spiel finden": offene Formulare schließen, die Auswahl bleibt jeweils
+    change({
+      view: 'data',
+      backupView: initialBackupView(),
       shelfView: closedShelfView(),
       formOpen: false,
       form: emptyForm(),
@@ -480,5 +511,8 @@ export function createGameManager(repositories: Repositories, startState: State 
     ...createShelfActions(state, shelfRepository),
     // Alles, was man in der Ansicht "Spiel finden" tun kann
     ...createFindActions(state),
+    // Alles, was man in der Ansicht "Daten" tun kann
+    showData,
+    ...createBackupActions(state, backupApi, load),
   }
 }

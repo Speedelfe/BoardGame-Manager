@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain } from 'electron'
 import { join, resolve } from 'node:path'
 
+import { registerBackupHandlers } from '../infrastructure/ipc/registerBackupHandlers'
 import { registerGameStorageHandlers } from '../infrastructure/ipc/registerGameStorageHandlers'
 import { registerShelfStorageHandlers } from '../infrastructure/ipc/registerShelfStorageHandlers'
 import { JsonFileGameRepository } from '../infrastructure/JsonFileGameRepository'
@@ -24,11 +25,20 @@ const dataFolder = process.env['BOARDGAME_MANAGER_DATA']
 app.setPath('userData', join(dataFolder, 'electron'))
 
 // Spiele und Regale liegen in getrennten Dateien im selben Ordner
-registerGameStorageHandlers(ipcMain, new JsonFileGameRepository(join(dataFolder, 'games.json')))
-registerShelfStorageHandlers(
-  ipcMain,
-  new JsonFileShelfRepository(join(dataFolder, 'shelves.json')),
-)
+const gamesPath = join(dataFolder, 'games.json')
+const shelvesPath = join(dataFolder, 'shelves.json')
+const gameRepository = new JsonFileGameRepository(gamesPath)
+const shelfRepository = new JsonFileShelfRepository(shelvesPath)
+registerGameStorageHandlers(ipcMain, gameRepository)
+registerShelfStorageHandlers(ipcMain, shelfRepository)
+
+// Backups: Wird eines wiederhergestellt, kommt der Stand davor in den Unterordner "Sicherungen"
+registerBackupHandlers(ipcMain, {
+  gameRepository,
+  shelfRepository,
+  files: { gamesPath, shelvesPath, safetyFolder: join(dataFolder, 'Sicherungen') },
+  suggestedFolder: app.getPath('documents'),
+})
 
 function createWindow(): void {
   const window = new BrowserWindow({

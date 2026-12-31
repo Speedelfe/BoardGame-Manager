@@ -11,6 +11,7 @@ import {
   bueroShelf,
   dixit,
   fluegelschlag,
+  FakeBackupApi,
   games,
   MemoryGameRepository,
   MemoryShelfRepository,
@@ -25,7 +26,11 @@ function managerWith(
   changes: Partial<State> = {},
 ) {
   return createGameManager(
-    { games: new MemoryGameRepository(games), shelves: shelfRepository },
+    {
+      games: new MemoryGameRepository(games),
+      shelves: shelfRepository,
+      backup: new FakeBackupApi(),
+    },
     { ...initialState(), collection: games, shelves, ...changes },
   )
 }

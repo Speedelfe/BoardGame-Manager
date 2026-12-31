@@ -15,8 +15,13 @@ export async function readJson(path: string): Promise<unknown> {
 //
 // Geschrieben wird erst in eine Hilfsdatei (.tmp), die dann die echte Datei ersetzt.
 // So bleibt der alte Stand heil, falls beim Schreiben etwas schiefgeht.
-// Der Stand vor dem Speichern bleibt als Sicherungskopie (.bak) liegen.
-export async function writeJsonFile(path: string, content: object): Promise<void> {
+// Der Stand vor dem Speichern bleibt als Sicherungskopie (.bak) liegen,
+// außer bei keepBackup = false (z. B. für Backup-Dateien, die man selbst irgendwo ablegt).
+export async function writeJsonFile(
+  path: string,
+  content: object,
+  { keepBackup = true }: { keepBackup?: boolean } = {},
+): Promise<void> {
   const json = JSON.stringify(content, null, 2)
 
   // Ordner anlegen, falls es ihn noch nicht gibt
@@ -25,7 +30,7 @@ export async function writeJsonFile(path: string, content: object): Promise<void
   const tempPath = path + '.tmp'
   await writeFile(tempPath, json, 'utf8')
 
-  if (existsSync(path)) {
+  if (keepBackup && existsSync(path)) {
     await copyFile(path, path + '.bak')
   }
   await rename(tempPath, path)

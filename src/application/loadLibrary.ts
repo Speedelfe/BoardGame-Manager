@@ -22,13 +22,18 @@ export async function loadLibrary(
   const shelves = await shelfRepository.load()
   if (!shelves.ok) return shelves
 
-  // Jedes Spiel darf nur in einem Regal stehen, das es auch gibt
-  const lost = games.value.games.find(
-    (game) => game.details.shelfId !== null && shelves.value.findById(game.details.shelfId) === null,
+  return checkLibrary(games.value, shelves.value)
+}
+
+// Prüft, ob Spiele und Regale zusammenpassen: Jedes Spiel darf nur in einem Regal stehen,
+// das es auch gibt. Wird auch beim Wiederherstellen eines Backups benutzt.
+export function checkLibrary(games: GameCollection, shelves: ShelfCollection): Result<Library> {
+  const lost = games.games.find(
+    (game) => game.details.shelfId !== null && shelves.findById(game.details.shelfId) === null,
   )
   if (lost !== undefined) {
     return fail(`Das Spiel "${lost.name.text}" steht in einem Regal, das es nicht gibt.`)
   }
 
-  return ok({ games: games.value, shelves: shelves.value })
+  return ok({ games, shelves })
 }

@@ -11,6 +11,7 @@ import './style.css'
 const manager = createGameManager({
   games: new IpcGameRepository(window.gameStorage),
   shelves: new IpcShelfRepository(window.shelfStorage),
+  backup: window.backup,
 })
 
 // Erst laden, dann anzeigen. So kann niemand speichern, bevor die Sammlung gelesen wurde.

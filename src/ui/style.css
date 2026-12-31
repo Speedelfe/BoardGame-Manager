@@ -325,3 +325,32 @@ textarea {
 .find-results td {
   overflow-wrap: anywhere;
 }
+
+/* Ansicht "Daten": Erklärungen und Knöpfe für die Backups */
+.backup .detail-info {
+  max-width: 650px;
+}
+
+.backup h2 {
+  margin: 20px 0 5px;
+  font-size: 15px;
+}
+
+.backup .detail-info p {
+  margin: 0 0 8px;
+}
+
+/* Meldung nach dem letzten Klick, etwas abgesetzt */
+.backup-message {
+  margin-top: 20px;
+  padding: 10px;
+  background: var(--surface);
+  border-radius: 4px;
+}
+
+/* Dateipfade können lang sein und dürfen überall umbrechen */
+.backup-path {
+  margin-top: 5px;
+  font-family: Consolas, monospace;
+  overflow-wrap: anywhere;
+}

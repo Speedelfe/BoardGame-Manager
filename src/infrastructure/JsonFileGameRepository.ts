@@ -60,30 +60,35 @@ export class JsonFileGameRepository implements GameRepository {
 
   // Wie sicher geschrieben wird (Hilfsdatei, Sicherungskopie), steht in jsonFile.ts.
   async save(collection: GameCollection): Promise<void> {
-    const gameList: StoredGame[] = collection.toData().map((game) => ({
-      id: game.id,
-      name: game.name,
-      playerCountMin: game.playerCountMin,
-      playerCountMax: game.playerCountMax,
-      playerCountOpenEnded: game.playerCountOpenEnded,
-      playTimeMin: game.playTimeMin,
-      playTimeMax: game.playTimeMax,
-      playTimeOpenEnded: game.playTimeOpenEnded,
-      lastPlayed: game.lastPlayed,
-      genre: game.genre,
-      secondaryGenres: game.secondaryGenres,
-      gameMode: game.gameMode,
-      rating: game.rating,
-      shelfId: game.shelfId,
-      description: game.description,
-      note: game.note,
-    }))
-    await writeJsonFile(this.dataPath, { gameList })
+    await writeJsonFile(this.dataPath, { gameList: toStoredGameList(collection.toData()) })
   }
 }
 
+// Die Spiele so, wie sie in der Datei stehen. Wird auch für Backups benutzt (siehe backupFile.ts).
+export function toStoredGameList(games: readonly GameData[]): StoredGame[] {
+  return games.map((game) => ({
+    id: game.id,
+    name: game.name,
+    playerCountMin: game.playerCountMin,
+    playerCountMax: game.playerCountMax,
+    playerCountOpenEnded: game.playerCountOpenEnded,
+    playTimeMin: game.playTimeMin,
+    playTimeMax: game.playTimeMax,
+    playTimeOpenEnded: game.playTimeOpenEnded,
+    lastPlayed: game.lastPlayed,
+    genre: game.genre,
+    secondaryGenres: game.secondaryGenres,
+    gameMode: game.gameMode,
+    rating: game.rating,
+    shelfId: game.shelfId,
+    description: game.description,
+    note: game.note,
+  }))
+}
+
 // Prüft, ob der Inhalt der Datei die erwartete Form hat, und übersetzt ihn in einfache Spieldaten.
-function readGameList(content: unknown): Result<GameData[]> {
+// Wird auch für Backups benutzt: Dort steht die Liste "gameList" genauso drin.
+export function readGameList(content: unknown): Result<GameData[]> {
   if (!isObject(content)) {
     return fail('Das Feld "gameList" mit der Liste der Spiele fehlt.')
   }

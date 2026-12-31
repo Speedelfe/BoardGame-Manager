@@ -40,7 +40,8 @@ export class JsonFileShelfRepository implements ShelfRepository {
 }
 
 // Prüft, ob der Inhalt der Datei die erwartete Form hat, und übersetzt ihn in einfache Regaldaten.
-function readShelfList(content: unknown): Result<ShelfData[]> {
+// Wird auch für Backups benutzt: Dort steht die Liste "shelfList" genauso drin.
+export function readShelfList(content: unknown): Result<ShelfData[]> {
   if (!isObject(content)) {
     return fail('Das Feld "shelfList" mit der Liste der Regale fehlt.')
   }

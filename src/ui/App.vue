@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import type { Game } from '../domain/Game'
+import BackupPanel from './components/BackupPanel.vue'
 import FindFormPanel from './components/FindFormPanel.vue'
 import FindResults, { type FoundGame } from './components/FindResults.vue'
 import GameDetail from './components/GameDetail.vue'
@@ -75,6 +76,7 @@ const foundGames = computed<FoundGame[]>(() => {
     <button :class="{ active: state.view === 'find' }" @click="manager.showFind()">
       Spiel finden
     </button>
+    <button :class="{ active: state.view === 'data' }" @click="manager.showData()">Daten</button>
 
     <!-- Nach einem Ladefehler ausgegraut, weil Speichern dann gesperrt ist -->
     <button
@@ -101,6 +103,7 @@ const foundGames = computed<FoundGame[]>(() => {
     <br /><br />
     Solange das so ist, können keine Spiele und Regale angelegt oder geändert werden, damit die
     Datei nicht überschrieben wird. Bitte die Datei reparieren oder wegschieben und die App neu starten.
+    Oder unter „Daten“ ein Backup wiederherstellen.
   </p>
 
   <!-- Ansicht "Spiele" -->
@@ -178,6 +181,21 @@ const foundGames = computed<FoundGame[]>(() => {
       @ask-delete="manager.askDeleteChosenShelf()"
       @confirm-delete="manager.confirmDeleteShelf()"
       @cancel-delete="manager.cancelDeleteShelf()"
+    />
+  </main>
+
+  <!-- Ansicht "Daten": Backups anlegen und wiederherstellen -->
+  <main v-else-if="state.view === 'data'" class="content">
+    <BackupPanel
+      :view="state.backupView"
+      :game-count="state.collection.games.length"
+      :shelf-count="state.shelves.shelves.length"
+      :load-failed="state.loadError !== null"
+      :saving="state.saving"
+      @create="manager.createBackup()"
+      @choose-restore="manager.chooseBackupToRestore()"
+      @confirm-restore="manager.confirmRestore()"
+      @cancel-restore="manager.cancelRestore()"
     />
   </main>
 

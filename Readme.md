@@ -30,14 +30,23 @@ die Spiele in `games.json`, die Regale in `shelves.json`.
 - Windows: `C:\Users\<Name>\AppData\Roaming\BoardGame-Manager\`
 - Linux: `~/.config/BoardGame-Manager/`
 
-Für eine eigene Sicherung am besten den ganzen Ordner kopieren, damit Spiele und Regale
-zusammenpassen.
-
 Bei jedem Speichern bleibt der Stand davor als Sicherungskopie (`games.json.bak` bzw.
 `shelves.json.bak`) im selben Ordner liegen.
 
 Kann eine der Dateien beim Start nicht gelesen werden, zeigt die App eine Fehlermeldung und sperrt
 das Speichern, damit die Dateien nicht überschrieben werden.
+
+## Backups
+
+Unter „Daten“ legt „Backup anlegen …“ eine einzelne Datei mit allen Spielen und Regalen an, zum
+Beispiel `BoardGame-Manager-Backup-2026-12-31.json`. Wohin, wählt man selbst. Am besten an einen
+anderen Ort als den Rechner, etwa auf einen USB-Stick oder in einen Cloud-Ordner.
+
+„Backup wiederherstellen …“ ersetzt nach einer Nachfrage alle Spiele und Regale durch die aus dem
+Backup. Vorher kopiert die App `games.json` und `shelves.json`, so wie sie gerade sind, in einen
+eigenen Ordner, z. B. `Sicherungen\vor-Wiederherstellung-2026-12-31_14-03-05\`. Das klappt auch,
+wenn die Sammlung beim Start nicht gelesen werden konnte. So lässt sich eine kaputte Datei
+reparieren.
 
 Die Datei liegt am selben Ort wie in der früheren F#-Fassung, eine vorhandene Sammlung wird also
 weiter gelesen. Ältere Dateien kennen bei der Spieleranzahl nur eine Zahl. Sie gilt als Höchstzahl

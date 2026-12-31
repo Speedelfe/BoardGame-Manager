@@ -9,6 +9,12 @@ import { ok, type Result } from '../src/domain/Result'
 import type { Shelf, ShelfData } from '../src/domain/Shelf'
 import { ShelfCollection } from '../src/domain/ShelfCollection'
 import type { ShelfRepository } from '../src/domain/ShelfRepository'
+import type {
+  BackupApi,
+  BackupContent,
+  BackupCreated,
+  BackupRestored,
+} from '../src/infrastructure/ipc/backupApi'
 
 // Die freiwilligen Angaben eines Spiels, alle nicht ausgefüllt
 export const noDetailsData = {
@@ -144,6 +150,34 @@ export class MemoryShelfRepository implements ShelfRepository {
   async save(shelfCollection: ShelfCollection): Promise<void> {
     this.saved = shelfCollection
     this.saveCount += 1
+  }
+}
+
+// Backups für Tests: Statt Fenster zu öffnen und Dateien zu schreiben, gibt es fest vorgegebene
+// Antworten zurück und merkt sich, was wiederhergestellt werden sollte.
+// Ohne Angaben ist in jedem Fenster auf "Abbrechen" geklickt worden.
+export class FakeBackupApi implements BackupApi {
+  restoredBackup: BackupContent | null = null
+
+  constructor(
+    private readonly answers: {
+      create?: Result<BackupCreated | null>
+      open?: Result<BackupContent | null>
+      restore?: Result<BackupRestored>
+    } = {},
+  ) {}
+
+  async create(): Promise<Result<BackupCreated | null>> {
+    return this.answers.create ?? ok(null)
+  }
+
+  async open(): Promise<Result<BackupContent | null>> {
+    return this.answers.open ?? ok(null)
+  }
+
+  async restore(backup: BackupContent): Promise<Result<BackupRestored>> {
+    this.restoredBackup = backup
+    return this.answers.restore ?? ok({ safetyFolder: 'Sicherungen/vor-Wiederherstellung' })
   }
 }
 
