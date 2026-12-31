@@ -8,10 +8,14 @@ import { todayIsoDate } from '../../domain/LastPlayed'
 import type { DeleteState } from '../gameManager'
 
 // shelfName: der Name des Regals, in dem das Spiel steht. Das Spiel selbst kennt nur die ID des Regals.
+// baseGame: das Grundspiel, wenn das Spiel eine Erweiterung ist (sonst null)
+// expansions: die Erweiterungen des Spiels, alphabetisch (leer, wenn es keine gibt)
 // saving = true: Es wird gerade gespeichert, "Heute gespielt" und "Ja, löschen" sind so lange ausgegraut
 const props = defineProps<{
   game: Game
   shelfName: string | null
+  baseGame: Game | null
+  expansions: Game[]
   deleteState: DeleteState
   saving: boolean
 }>()
@@ -41,7 +45,9 @@ const playedToday = computed(() => props.game.details.lastPlayed?.isoDate === to
 
 // Die Knöpfe schicken nur Ereignisse, nicht das Spiel selbst:
 // Der Programmablauf weiß, welches Spiel gerade ausgewählt ist.
+// "choose" ist der Klick auf Grundspiel oder Erweiterung: Dann wird dieses Spiel angezeigt.
 defineEmits<{
+  choose: [game: Game]
   playedToday: []
   edit: []
   askDelete: []
@@ -54,6 +60,22 @@ defineEmits<{
   <section class="detail">
     <div class="detail-info">
       <h1>{{ game.name.text }}</h1>
+      <!-- Die Verbindung zwischen Grundspiel und Erweiterungen, nur wenn es eine gibt.
+           Ein Klick auf einen Namen zeigt dieses Spiel an. -->
+      <p v-if="baseGame !== null">
+        Erweiterung von:
+        <button class="link-button" @click="$emit('choose', baseGame)">
+          {{ baseGame.name.text }}
+        </button>
+      </p>
+      <p v-if="expansions.length > 0">
+        Erweiterungen:
+        <template v-for="(expansion, index) in expansions" :key="expansion.id.value">
+          <button class="link-button" @click="$emit('choose', expansion)">
+            {{ expansion.name.text }}</button
+          ><template v-if="index < expansions.length - 1">, </template>
+        </template>
+      </p>
       <p>Spieleranzahl: {{ game.playerCount.text }}</p>
       <p>Spieldauer: {{ info.playTime }}</p>
       <p>Genre: {{ info.genre }}</p>

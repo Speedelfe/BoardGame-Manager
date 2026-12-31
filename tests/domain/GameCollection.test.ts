@@ -126,6 +126,34 @@ describe('Erweiterungen', () => {
     expect(names(withExpansions.expansionsOf(fluegelschlag.id))).toEqual(['Azul', 'Dixit'])
   })
 
+  test('In der Hauptliste stehen Erweiterungen direkt unter ihrem Grundspiel', () => {
+    // "Al Cabohne" gehört zu "Bohnanza" und steht deshalb nicht alphabetisch ganz oben
+    const bohnanzaId = '44444444-4444-4444-4444-444444444444'
+    const collection = collectionOf([
+      { ...dixitData, name: 'Zug um Zug' },
+      { ...azulData, name: 'Zug um Zug Europa', expansionOf: dixitData.id },
+      { ...fluegelschlagData, name: 'Bohnanza', id: bohnanzaId },
+      {
+        ...dixitData,
+        id: '55555555-5555-5555-5555-555555555555',
+        name: 'Al Cabohne',
+        expansionOf: bohnanzaId,
+      },
+      { ...dixitData, id: '66666666-6666-6666-6666-666666666666', name: 'Carcassonne' },
+    ])
+    expect(names(collection.sortedForList())).toEqual([
+      'Bohnanza',
+      'Al Cabohne',
+      'Carcassonne',
+      'Zug um Zug',
+      'Zug um Zug Europa',
+    ])
+  })
+
+  test('Ohne Erweiterungen ist die Hauptliste einfach alphabetisch', () => {
+    expect(names(games.sortedForList())).toEqual(names(games.sortedByName()))
+  })
+
   test('Ein Spiel ohne Erweiterungen ergibt eine leere Liste', () => {
     expect(games.expansionsOf(fluegelschlag.id)).toEqual([])
   })

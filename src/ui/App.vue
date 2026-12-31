@@ -18,8 +18,9 @@ const manager = props.manager
 
 const state = computed(() => manager.state.value)
 
-// Nur die Anzeige wird sortiert, die Datei behält die Reihenfolge des Anlegens
-const games = computed(() => state.value.collection.sortedByName())
+// Nur die Anzeige wird sortiert, die Datei behält die Reihenfolge des Anlegens.
+// Erweiterungen stehen direkt unter ihrem Grundspiel.
+const games = computed(() => state.value.collection.sortedForList())
 
 // Welches Spiel in der Liste markiert ist.
 // Läuft gerade die Nachfrage "Änderungen verwerfen?" für ein angeklicktes Spiel,
@@ -49,6 +50,17 @@ function shelfNameOf(game: Game | null): string | null {
 }
 
 const chosenGameShelfName = computed(() => shelfNameOf(state.value.chosenGame))
+
+// Grundspiel und Erweiterungen des ausgewählten Spiels, für die Detailansicht.
+// Auch sie werden nachgeschlagen, das Spiel kennt nur die ID seines Grundspiels.
+const chosenGameBase = computed(() => {
+  const baseId = state.value.chosenGame?.details.expansionOf ?? null
+  return baseId === null ? null : state.value.collection.findById(baseId)
+})
+const chosenGameExpansions = computed(() => {
+  const game = state.value.chosenGame
+  return game === null ? [] : state.value.collection.expansionsOf(game.id)
+})
 
 // Für "Erweiterung von" im Formular: die möglichen Grundspiele (ohne das Spiel, das bearbeitet wird)
 // und die Erweiterungen, die das bearbeitete Spiel selbst schon hat
@@ -157,8 +169,11 @@ const foundGames = computed<FoundGame[]>(() => {
       v-else-if="state.chosenGame !== null"
       :game="state.chosenGame"
       :shelf-name="chosenGameShelfName"
+      :base-game="chosenGameBase"
+      :expansions="chosenGameExpansions"
       :delete-state="state.deleteState"
       :saving="state.saving"
+      @choose="manager.showDetail($event)"
       @played-today="manager.markChosenGamePlayedToday()"
       @edit="manager.editChosenGame()"
       @ask-delete="manager.askDeleteChosenGame()"

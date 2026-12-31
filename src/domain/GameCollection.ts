@@ -91,6 +91,12 @@ export class GameCollection {
     return [...this.games].sort((a, b) => germanOrder.compare(a.name.text, b.name.text))
   }
 
+  // Für die Hauptliste: die eigenständigen Spiele alphabetisch, jedes direkt gefolgt von
+  // seinen Erweiterungen (ebenfalls alphabetisch). Ein Grundspiel gibt es immer, dafür sorgt die Sammlung.
+  sortedForList(): Game[] {
+    return this.standaloneGames().flatMap((game) => [game, ...this.expansionsOf(game.id)])
+  }
+
   findById(id: GameId): Game | null {
     return this.games.find((game) => game.id.equals(id)) ?? null
   }
@@ -105,25 +111,30 @@ export class GameCollection {
     return this.sortedByName().filter((game) => game.details.expansionOf?.equals(baseId) ?? false)
   }
 
-  // Die Spiele, die als Grundspiel für "Erweiterung von" in Frage kommen, alphabetisch nach Namen:
-  // alle, die selbst keine Erweiterung sind. Das Spiel, das gerade bearbeitet wird ("except"),
-  // ist nicht dabei, denn es kann keine Erweiterung von sich selbst sein.
+  // Alle eigenständigen Spiele (die keine Erweiterung sind), alphabetisch nach Namen
+  standaloneGames(): Game[] {
+    return this.sortedByName().filter((game) => game.details.expansionOf === null)
+  }
+
+  // Die Spiele, die als Grundspiel für "Erweiterung von" in Frage kommen: alle eigenständigen.
+  // Das Spiel, das gerade bearbeitet wird ("except"), ist nicht dabei,
+  // denn es kann keine Erweiterung von sich selbst sein.
   possibleBaseGames(except: GameId | null = null): Game[] {
-    return this.sortedByName().filter(
-      (game) => game.details.expansionOf === null && !(except !== null && game.id.equals(except)),
-    )
+    return this.standaloneGames().filter((game) => !(except !== null && game.id.equals(except)))
   }
 
   // Alle Spiele, die zu dieser Suche passen.
   // Reihenfolge: zuerst die Spiele ohne Datum bei "zuletzt gespielt", dann das am längsten
   // nicht gespielte zuerst. Bei Gleichstand alphabetisch nach Namen.
+  // Erweiterungen sind nie dabei: Man spielt sie nur zusammen mit dem Grundspiel,
+  // also wird das Grundspiel gefunden.
   find(search: GameSearch): Game[] {
     // Bei der Form Jahr-Monat-Tag stimmt die Reihenfolge der Texte mit der der Tage überein.
     // Ein leerer Text steht vor jedem Datum.
     const lastPlayed = (game: Game) => game.details.lastPlayed?.isoDate ?? ''
 
     // "sort" behält bei Gleichstand die bisherige (alphabetische) Reihenfolge
-    return this.sortedByName()
+    return this.standaloneGames()
       .filter((game) => search.matches(game))
       .sort((a, b) => {
         if (lastPlayed(a) === lastPlayed(b)) return 0

@@ -239,4 +239,10 @@ describe('Reihenfolge der Ergebnisse', () => {
     games.find(search('', ''))
     expect(names(games.games)).toEqual(['Dixit', 'Azul', 'Flügelschlag'])
   })
+
+  test('Erweiterungen werden nie gefunden, nur ihr Grundspiel', () => {
+    const data = [fluegelschlagData, { ...dixitData, expansionOf: fluegelschlagData.id }, azulData]
+    expect(foundIn(data, '', '')).toEqual(['Azul', 'Flügelschlag'])
+    expect(foundIn(data, '3', '')).toEqual(['Flügelschlag'])
+  })
 })

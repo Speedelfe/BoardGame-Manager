@@ -133,6 +133,23 @@ textarea {
   background: #3a3a3a;
 }
 
+/* Knopf, der wie ein Link im Text aussieht, z.B. der Name des Grundspiels in den Details */
+.link-button {
+  padding: 0;
+  text-decoration: underline;
+  background: none;
+  border: none;
+}
+
+.link-button:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Erweiterungen stehen eingerückt unter ihrem Grundspiel */
+.game-list-item.expansion {
+  padding-left: 26px;
+}
+
 .game-list-item.marked {
   background: var(--accent);
 }
