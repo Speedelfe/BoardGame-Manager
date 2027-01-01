@@ -24,6 +24,19 @@ weiter erreichbar.
 - Die Sammlung automatisch in Dateien speichern und beim Start wieder laden
 - Backups der ganzen Sammlung anlegen und wiederherstellen (Bereich „Daten“, siehe unten)
 
+## Dev-Version herunterladen
+
+Unter [Releases → „dev“](https://github.com/Speedelfe/BoardGame-Manager/releases/tag/dev) liegt immer der
+neueste Stand von `main`, gebaut nach jeder Änderung, sobald Typprüfung und Tests durchgelaufen sind:
+
+- **Windows:** `BoardGame-Manager.exe` herunterladen und starten. Die Datei ist nicht signiert, Windows
+  warnt deshalb vermutlich beim ersten Start.
+- **Linux:** `BoardGame-Manager.AppImage` herunterladen, ausführbar machen
+  (`chmod +x BoardGame-Manager.AppImage`) und starten.
+
+Die Dev-Version nutzt dieselbe Sammlung wie eine selbst gebaute App und kann Fehler enthalten. Deshalb
+vorher ein [Backup](#backups) anlegen.
+
 ## Wo die Sammlung gespeichert wird
 
 Die Sammlung liegt in zwei Dateien im Benutzerordner, egal von wo die App gestartet wird:
@@ -65,18 +78,20 @@ Einmalig nach dem Klonen die Pakete laden:
 npm install
 ```
 
-| Aufgabe                                  | Befehl              |
-| ---------------------------------------- | ------------------- |
-| Starten (Änderungen erscheinen sofort)   | `npm run dev`       |
-| Starten mit Testsammlung (`.dev-data/`)  | `npm run dev:test`  |
-| Tests ausführen                          | `npm test`          |
-| Typen prüfen                             | `npm run typecheck` |
-| Bauen                                    | `npm run build`     |
-| Gebaute App starten                      | `npm start`         |
-| Programm (`.exe`) erstellen              | `npm run dist`      |
+| Aufgabe                                  | Befehl               |
+| ---------------------------------------- | -------------------- |
+| Starten (Änderungen erscheinen sofort)   | `npm run dev`        |
+| Starten mit Testsammlung (`.dev-data/`)  | `npm run dev:test`   |
+| Tests ausführen                          | `npm test`           |
+| Typen prüfen                             | `npm run typecheck`  |
+| Bauen                                    | `npm run build`      |
+| Gebaute App starten                      | `npm start`          |
+| Programm für Windows (`.exe`) erstellen  | `npm run dist`       |
+| Programm für Linux (AppImage) erstellen  | `npm run dist:linux` |
 
-`npm run dist` erstellt `dist/BoardGame-Manager.exe`. Die Datei lässt sich ohne Installation
-starten und an einen beliebigen Ort kopieren.
+`npm run dist` erstellt `dist/BoardGame-Manager.exe`, `npm run dist:linux` erstellt
+`dist/BoardGame-Manager.AppImage`. Beide Dateien lassen sich ohne Installation starten und an einen
+beliebigen Ort kopieren.
 
 ## Aufbau
 

@@ -14,6 +14,11 @@ on:
 permissions:
   contents: read
 
+# Builds auf main laufen nacheinander, damit ein langsamer Build keine neuere Dev-Version ersetzt.
+# Wartet schon ein Build und es kommt ein neuer dazu, entfällt der wartende.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && 'main' || github.run_id }}
+
 jobs:
   build:
     name: Test building
@@ -34,3 +39,76 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  package:
+    name: Package (${{ matrix.file }})
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist
+            file: BoardGame-Manager.exe
+          - os: ubuntu-latest
+            script: dist:linux
+            file: BoardGame-Manager.AppImage
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Package
+        run: npm run ${{ matrix.script }}
+      - name: Upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.file }}
+          path: dist/${{ matrix.file }}
+          if-no-files-found: error
+          retention-days: 7
+
+  dev-release:
+    name: Publish dev version
+    needs: package
+    # Nur im Original-Repository, nicht in Forks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Speedelfe/BoardGame-Manager'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+
+    steps:
+      - name: Download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: files
+          merge-multiple: true
+      - name: Write release notes
+        run: |
+          cat > notes.md <<EOF
+          Automatisch gebaut aus dem neuesten Stand von \`main\` ($GITHUB_SHA). Diese Vorabversion wird bei jeder Änderung ersetzt und kann Fehler enthalten.
+
+          **Vorher ein Backup machen:** Die Dev-Version nutzt dieselbe Sammlung (\`games.json\` und \`shelves.json\`) wie eine selbst gebaute App. Ein Backup lässt sich in der App unter **Daten → Backup anlegen …** erstellen.
+
+          - **Windows:** \`BoardGame-Manager.exe\` herunterladen und starten. Die Datei ist nicht signiert, Windows warnt deshalb vermutlich beim ersten Start.
+          - **Linux:** \`BoardGame-Manager.AppImage\` herunterladen, ausführbar machen (\`chmod +x BoardGame-Manager.AppImage\`) und starten.
+          EOF
+      - name: Replace release
+        run: |
+          # Beim allerersten Mal gibt es noch kein Release zum Löschen
+          if [ -n "$(gh release list --limit 100 --json tagName --jq '.[] | select(.tagName == "dev")')" ]; then
+            gh release delete dev --cleanup-tag --yes
+          fi
+          gh release create dev files/* \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Dev-Version" \
+            --notes-file notes.md
