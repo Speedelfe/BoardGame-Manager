@@ -28,6 +28,7 @@ export const noDetailsData = {
   rating: null,
   shelfId: null,
   expansionOf: null,
+  combinableWith: [],
   description: null,
   note: null,
 }
@@ -81,6 +82,7 @@ export const fluegelschlagData: GameData = {
   rating: 8,
   shelfId: sofaShelfData.id,
   expansionOf: null,
+  combinableWith: [],
   description: 'Vögel sammeln.\nSchön ruhig.',
   note: 'Zu zweit etwas zäh.',
 }

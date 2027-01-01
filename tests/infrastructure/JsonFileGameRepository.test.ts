@@ -90,6 +90,17 @@ describe('Laden und Speichern', () => {
       expect(await loadData(path)).toEqual(data)
     }))
 
+  test('"Kombinierbar mit" wird genauso wieder geladen', () =>
+    withTestFolder(async (folder) => {
+      const path = join(folder, 'games.json')
+      const data = [
+        { ...dixitData, combinableWith: [azulData.id] },
+        { ...azulData, combinableWith: [dixitData.id] },
+      ]
+      await new JsonFileGameRepository(path).save(collectionOf(data))
+      expect(await loadData(path)).toEqual(data)
+    }))
+
   test('Speichern legt einen fehlenden Ordner an', () =>
     withTestFolder(async (folder) => {
       const path = join(folder, 'data', 'games.json')
@@ -244,6 +255,8 @@ describe('Fehler beim Laden', () => {
     ['expansionOf', 7],
     ['secondaryGenres', 'card'],
     ['secondaryGenres', [1, 2]],
+    ['combinableWith', azulData.id],
+    ['combinableWith', [1, 2]],
     ['description', true],
   ])('Feld "%s" mit falscher Art von Wert (%j) ergibt einen Fehler', (field, value) =>
     withTestFolder(async (folder) => {

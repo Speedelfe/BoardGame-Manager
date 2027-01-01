@@ -61,8 +61,8 @@ describe('Ändern', () => {
 
   test('Die freiwilligen Angaben werden beim Hinzufügen und Ändern übernommen', () => {
     const details = fluegelschlag.details
-    expect(expectOk(games.add(name('Monopoly'), count(4), details)).game.details).toBe(details)
-    expect(expectOk(games.change(dixit.id, name('Dixit'), count(3), details)).game.details).toBe(
+    expect(expectOk(games.add(name('Monopoly'), count(4), details)).game.details).toEqual(details)
+    expect(expectOk(games.change(dixit.id, name('Dixit'), count(3), details)).game.details).toEqual(
       details,
     )
   })
@@ -252,6 +252,150 @@ describe('Erweiterungen', () => {
       'Spiel "Dixit": Das Grundspiel hat keine gültige ID (abc).',
     ],
   ])('Ungültiges "Erweiterung von" in gespeicherten Daten wird erkannt (%#)', (data, expected) => {
+    expect(expectError(GameCollection.restore(data))).toBe(expected)
+  })
+})
+
+describe('Kombinierbare Spiele', () => {
+  // Hier ist Dixit mit Azul und mit Flügelschlag kombinierbar (Azul und Flügelschlag nicht miteinander)
+  const withLinks = collectionOf([
+    { ...dixitData, combinableWith: [fluegelschlagData.id, azulData.id] },
+    { ...azulData, combinableWith: [dixitData.id] },
+    { ...fluegelschlagData, combinableWith: [dixitData.id] },
+  ])
+  const details = (...partners: GameId[]) => ({ ...noDetails, combinableWith: partners })
+  // Die Namen der kombinierbaren Spiele eines Spiels in einer Sammlung
+  const partnersOf = (collection: GameCollection, id: GameId) =>
+    names(collection.combinableWith(id))
+
+  test('Die kombinierbaren Spiele eines Spiels, alphabetisch sortiert', () => {
+    expect(partnersOf(withLinks, dixit.id)).toEqual(['Azul', 'Flügelschlag'])
+    expect(partnersOf(withLinks, azul.id)).toEqual(['Dixit'])
+  })
+
+  test('Ein Spiel ohne kombinierbare Spiele ergibt eine leere Liste', () => {
+    expect(games.combinableWith(dixit.id)).toEqual([])
+  })
+
+  test('Als kombinierbar kommen alle eigenständigen Spiele außer dem bearbeiteten in Frage', () => {
+    const withExpansion = collectionOf([
+      fluegelschlagData,
+      { ...dixitData, expansionOf: fluegelschlagData.id },
+      azulData,
+    ])
+    expect(names(withExpansion.possibleCombinableGames())).toEqual(['Azul', 'Flügelschlag'])
+    expect(names(games.possibleCombinableGames(azul.id))).toEqual(['Dixit', 'Flügelschlag'])
+  })
+
+  test('Ein neues Spiel wird auch beim anderen Spiel als kombinierbar eingetragen', () => {
+    const { collection, game } = expectOk(
+      games.add(name('Dixit Odyssey'), count(3), details(dixit.id)),
+    )
+    expect(partnersOf(collection, game.id)).toEqual(['Dixit'])
+    expect(partnersOf(collection, dixit.id)).toEqual(['Dixit Odyssey'])
+  })
+
+  test('Beim Ändern wird die Verbindung bei beiden Spielen eingetragen', () => {
+    const { collection } = expectOk(
+      games.change(azul.id, name('Azul'), count(4), details(fluegelschlag.id)),
+    )
+    expect(partnersOf(collection, azul.id)).toEqual(['Flügelschlag'])
+    expect(partnersOf(collection, fluegelschlag.id)).toEqual(['Azul'])
+  })
+
+  test('Wird die Verbindung bei einem Spiel entfernt, ist sie bei beiden weg', () => {
+    // Bei Azul wird Dixit ausgetragen, Dixit behält nur Flügelschlag
+    const { collection } = expectOk(withLinks.change(azul.id, name('Azul'), count(4), details()))
+    expect(partnersOf(collection, azul.id)).toEqual([])
+    expect(partnersOf(collection, dixit.id)).toEqual(['Flügelschlag'])
+  })
+
+  test('Andere Änderungen lassen die Verbindungen, wie sie sind', () => {
+    const azulDetails = withLinks.findById(azul.id)?.details
+    const { collection } = expectOk(
+      withLinks.change(azul.id, name('Azul Sommerpavillon'), count(2), azulDetails),
+    )
+    expect(collection.toData().map((game) => game.combinableWith)).toEqual(
+      withLinks.toData().map((game) => game.combinableWith),
+    )
+  })
+
+  test('Ein Spiel doppelt gewählt steht nur einmal da', () => {
+    const { game } = expectOk(
+      games.change(azul.id, name('Azul'), count(4), details(dixit.id, dixit.id)),
+    )
+    expect(game.details.combinableWith).toHaveLength(1)
+  })
+
+  test('Ein Spiel kann nicht mit sich selbst kombinierbar sein', () => {
+    const message = expectError(games.change(dixit.id, name('Dixit'), count(3), details(dixit.id)))
+    expect(message).toBe('Ein Spiel kann nicht mit sich selbst kombinierbar sein.')
+  })
+
+  test('Das kombinierbare Spiel muss es in der Sammlung geben', () => {
+    const message = expectError(games.add(name('Monopoly'), count(4), details(GameId.create())))
+    expect(message).toBe('Ein kombinierbares Spiel gibt es in der Sammlung nicht.')
+  })
+
+  test('Eine Erweiterung kann nicht als kombinierbar gewählt werden', () => {
+    const withExpansion = collectionOf([
+      fluegelschlagData,
+      { ...dixitData, expansionOf: fluegelschlagData.id },
+    ])
+    const message = expectError(withExpansion.add(name('Monopoly'), count(4), details(dixit.id)))
+    expect(message).toBe('"Dixit" ist eine Erweiterung und kann deshalb nicht kombinierbar sein.')
+  })
+
+  test('Eine Erweiterung kann selbst keine kombinierbaren Spiele haben', () => {
+    const message = expectError(
+      games.add(name('Dixit Odyssey'), count(3), {
+        ...details(azul.id),
+        expansionOf: dixit.id,
+      }),
+    )
+    expect(message).toBe('Eine Erweiterung kann nicht mit anderen Spielen kombinierbar sein.')
+  })
+
+  test('Beim Löschen verschwindet das Spiel bei den anderen aus "Kombinierbar mit"', () => {
+    const collection = withLinks.remove(dixit.id)
+    expect(partnersOf(collection, azul.id)).toEqual([])
+    expect(partnersOf(collection, fluegelschlag.id)).toEqual([])
+  })
+
+  test('"Kombinierbar mit" bleibt beim Wiederherstellen erhalten', () => {
+    const data = [
+      { ...dixitData, combinableWith: [azulData.id] },
+      { ...azulData, combinableWith: [dixitData.id] },
+    ]
+    expect(collectionOf(data).toData()).toEqual(data)
+  })
+
+  test.each<[GameData[], string]>([
+    [
+      [{ ...dixitData, combinableWith: [azulData.id] }],
+      'Spiel "Dixit": Ein kombinierbares Spiel gibt es in der Sammlung nicht.',
+    ],
+    [
+      [{ ...dixitData, combinableWith: [dixitData.id] }],
+      'Spiel "Dixit": Ein Spiel kann nicht mit sich selbst kombinierbar sein.',
+    ],
+    [
+      [{ ...dixitData, combinableWith: [azulData.id] }, azulData],
+      'Spiel "Dixit" ist mit "Azul" kombinierbar, aber bei "Azul" fehlt umgekehrt "Dixit".',
+    ],
+    [
+      [
+        { ...dixitData, combinableWith: [azulData.id] },
+        { ...azulData, combinableWith: [dixitData.id], expansionOf: fluegelschlagData.id },
+        fluegelschlagData,
+      ],
+      'Spiel "Dixit": "Azul" ist eine Erweiterung und kann deshalb nicht kombinierbar sein.',
+    ],
+    [
+      [{ ...dixitData, combinableWith: ['abc'] }],
+      'Spiel "Dixit": Ein kombinierbares Spiel hat keine gültige ID (abc).',
+    ],
+  ])('Ungültiges "Kombinierbar mit" in gespeicherten Daten wird erkannt (%#)', (data, expected) => {
     expect(expectError(GameCollection.restore(data))).toBe(expected)
   })
 })

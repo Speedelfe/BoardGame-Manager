@@ -23,6 +23,10 @@ export interface GameDetails {
   // Ist das Spiel eine Erweiterung, steht hier die ID des Grundspiels
   // (z.B. bei Smart 10 Nature die von Smart 10). Wie beim Regal wird die ID gemerkt, nicht der Name.
   expansionOf: GameId | null
+  // Eigenständige Spiele, die man auch zusammen mit diesem spielen kann
+  // (z.B. Kakerlakensalat und Kakerlakensuppe). Die Verbindung gilt in beide Richtungen:
+  // Sie steht immer bei beiden Spielen, dafür sorgt die Sammlung. Leere Liste = keine.
+  combinableWith: readonly GameId[]
   // Was auf der Verpackung steht
   description: string | null
   // Eigene Erfahrungen und Tipps, z.B. "macht ab 5 Spielern am meisten Spaß"
@@ -38,6 +42,7 @@ export const noDetails: GameDetails = {
   rating: null,
   shelfId: null,
   expansionOf: null,
+  combinableWith: [],
   description: null,
   note: null,
 }
@@ -89,6 +94,8 @@ export interface GameData {
   shelfId: string | null
   // ID des Grundspiels, wenn das Spiel eine Erweiterung ist
   expansionOf: string | null
+  // IDs der Spiele, mit denen das Spiel kombinierbar ist
+  combinableWith: string[]
   description: string | null
   // Eigene Notiz zum Spiel
   note: string | null

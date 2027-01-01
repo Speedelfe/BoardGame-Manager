@@ -38,6 +38,8 @@ export interface GameInput {
   shelfId: string
   // ID des gewählten Grundspiels, wenn das Spiel eine Erweiterung ist
   expansionOf: string
+  // IDs der Spiele bei "Kombinierbar mit", leere Liste = keine
+  combinableWith: readonly string[]
   description: string
   note: string
 }
@@ -95,6 +97,10 @@ export async function saveGame(
   const expansionOf = chosenBaseGameId(collection, input.expansionOf)
   if (!expansionOf.ok) return expansionOf
 
+  // Auch hier prüft die Regeln (z.B. keine Erweiterungen) danach die Sammlung
+  const combinableWith = chosenCombinableIds(collection, input.combinableWith)
+  if (!combinableWith.ok) return combinableWith
+
   const details: GameDetails = {
     playTime: playTime.value,
     lastPlayed: lastPlayed.value,
@@ -103,6 +109,7 @@ export async function saveGame(
     rating: rating.value,
     shelfId: shelfId.value,
     expansionOf: expansionOf.value,
+    combinableWith: combinableWith.value,
     description: cleanText(input.description),
     note: cleanText(input.note),
   }
@@ -147,4 +154,21 @@ function chosenBaseGameId(collection: GameCollection, input: string): Result<Gam
     return fail('Das gewählte Grundspiel gibt es nicht mehr.')
   }
   return id
+}
+
+// Die IDs der Spiele bei "Kombinierbar mit". Freiwillig: Eine leere Liste heißt "keine".
+// Ein Spiel, das es nicht (mehr) gibt, wird abgelehnt.
+function chosenCombinableIds(
+  collection: GameCollection,
+  input: readonly string[],
+): Result<GameId[]> {
+  const ids: GameId[] = []
+  for (const text of input) {
+    const id = GameId.fromString(text)
+    if (!id.ok || collection.findById(id.value) === null) {
+      return fail('Ein gewähltes kombinierbares Spiel gibt es nicht mehr.')
+    }
+    ids.push(id.value)
+  }
+  return ok(ids)
 }

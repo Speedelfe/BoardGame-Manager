@@ -28,6 +28,7 @@ interface StoredGame {
   rating: number | null
   shelfId: string | null
   expansionOf: string | null
+  combinableWith: string[]
   description: string | null
   note: string | null
 }
@@ -83,6 +84,7 @@ export function toStoredGameList(games: readonly GameData[]): StoredGame[] {
     rating: game.rating,
     shelfId: game.shelfId,
     expansionOf: game.expansionOf,
+    combinableWith: game.combinableWith,
     description: game.description,
     note: game.note,
   }))
@@ -124,6 +126,7 @@ export function readGameList(content: unknown): Result<GameData[]> {
     const { playTimeMin, playTimeMax, lastPlayed, genre, gameMode, rating, shelfId } = entry
     const { expansionOf, description, note } = entry
     const secondaryGenres = entry['secondaryGenres'] ?? []
+    const combinableWith = entry['combinableWith'] ?? []
     const playTimeOpenEnded = entry['playTimeOpenEnded'] ?? false
 
     if (!isNumberOrMissing(playTimeMin)) return fail(`${field('playTimeMin')} ist keine Zahl.`)
@@ -142,6 +145,9 @@ export function readGameList(content: unknown): Result<GameData[]> {
     if (!isTextList(secondaryGenres)) {
       return fail(`${field('secondaryGenres')} ist keine Liste von Texten.`)
     }
+    if (!isTextList(combinableWith)) {
+      return fail(`${field('combinableWith')} ist keine Liste von Texten.`)
+    }
 
     games.push({
       id,
@@ -157,6 +163,7 @@ export function readGameList(content: unknown): Result<GameData[]> {
       rating: rating ?? null,
       shelfId: shelfId ?? null,
       expansionOf: expansionOf ?? null,
+      combinableWith,
       description: description ?? null,
       note: note ?? null,
     })

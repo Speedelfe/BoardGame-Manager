@@ -32,6 +32,7 @@ const noDetailsInput = {
   rating: '',
   shelfId: '',
   expansionOf: '',
+  combinableWith: [],
   description: '',
   note: '',
 }
@@ -242,6 +243,23 @@ describe('Freiwillige Angaben speichern', () => {
     )
     expect(message).toBe('Ein Spiel kann keine Erweiterung von sich selbst sein.')
   })
+
+  test('Die gewählten kombinierbaren Spiele werden bei beiden Spielen eingetragen', async () => {
+    const { collection, game } = expectOk(
+      await saveWithDetails({ combinableWith: [dixit.id.value, azul.id.value] }),
+    )
+    expect(names(collection.combinableWith(game.id))).toEqual(['Azul', 'Dixit'])
+    expect(names(collection.combinableWith(dixit.id))).toEqual(['Monopoly'])
+  })
+
+  test.each(['cccccccc-cccc-cccc-cccc-cccccccccccc', 'quatsch'])(
+    'Ein kombinierbares Spiel, das es nicht gibt ("%s"), wird abgelehnt',
+    async (id) => {
+      expect(expectError(await saveWithDetails({ combinableWith: [id] }))).toBe(
+        'Ein gewähltes kombinierbares Spiel gibt es nicht mehr.',
+      )
+    },
+  )
 
   test('Spieldauer nach oben offen wird übernommen', async () => {
     const { game } = expectOk(await saveWithDetails({ playTimeMin: '60', playTimeOpenEnded: true }))

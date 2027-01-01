@@ -31,6 +31,8 @@ export interface GameForm {
   shelfIdInput: string
   // ID des Grundspiels bei "Erweiterung von", leer = keine Erweiterung
   expansionOfInput: string
+  // IDs der Spiele bei "Kombinierbar mit", in der Reihenfolge, in der sie gewählt wurden
+  combinableWithInput: readonly string[]
   descriptionInput: string
   noteInput: string
   error: string | null
@@ -58,6 +60,7 @@ export function emptyForm(): GameForm {
     ratingInput: '',
     shelfIdInput: '',
     expansionOfInput: '',
+    combinableWithInput: [],
     descriptionInput: '',
     noteInput: '',
     error: null,
@@ -69,7 +72,7 @@ export function emptyForm(): GameForm {
 // Formular mit den Daten eines vorhandenen Spiels, zum Bearbeiten
 export function formFromGame(game: Game): GameForm {
   const { playTime, lastPlayed, genres: gameGenres, mode, rating, shelfId } = game.details
-  const { expansionOf, description, note } = game.details
+  const { expansionOf, combinableWith, description, note } = game.details
 
   return {
     nameInput: game.name.text,
@@ -86,6 +89,7 @@ export function formFromGame(game: Game): GameForm {
     ratingInput: rating === null ? '' : String(rating.value),
     shelfIdInput: shelfId?.value ?? '',
     expansionOfInput: expansionOf?.value ?? '',
+    combinableWithInput: combinableWith.map((id) => id.value),
     descriptionInput: description ?? '',
     noteInput: note ?? '',
     error: null,
@@ -114,6 +118,7 @@ export function formHasChanges(form: GameForm): boolean {
     form.ratingInput !== original.ratingInput ||
     form.shelfIdInput !== original.shelfIdInput ||
     form.expansionOfInput !== original.expansionOfInput ||
+    form.combinableWithInput.join() !== original.combinableWithInput.join() ||
     form.descriptionInput !== original.descriptionInput ||
     form.noteInput !== original.noteInput
   )

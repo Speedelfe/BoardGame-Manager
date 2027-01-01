@@ -398,6 +398,7 @@ export function createGameManager(repositories: Repositories, startState: State 
       rating: form.ratingInput,
       shelfId: form.shelfIdInput,
       expansionOf: form.expansionOfInput,
+      combinableWith: form.combinableWithInput,
       description: form.descriptionInput,
       note: form.noteInput,
     })

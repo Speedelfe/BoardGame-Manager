@@ -43,6 +43,7 @@ const noDetailInputs = {
   ratingInput: '',
   shelfIdInput: '',
   expansionOfInput: '',
+  combinableWithInput: [],
   descriptionInput: '',
   noteInput: '',
 }
@@ -86,6 +87,7 @@ describe('Formular', () => {
       ratingInput: '8',
       shelfIdInput: sofaShelfData.id,
       expansionOfInput: '',
+      combinableWithInput: [],
       descriptionInput: 'Vögel sammeln.\nSchön ruhig.',
       noteInput: 'Zu zweit etwas zäh.',
       error: null,

@@ -60,6 +60,25 @@ export class GameCollection {
       const problem = collection.expansionProblem(game.id, game.details.expansionOf)
       if (problem !== null) return fail(`Spiel "${game.name.text}": ${problem}`)
     }
+    // "Kombinierbar mit" erst danach: Dafür muss feststehen, welche Spiele Erweiterungen sind
+    for (const game of games) {
+      const problem = collection.combinableProblem(
+        game.id,
+        game.details.expansionOf,
+        game.details.combinableWith,
+      )
+      if (problem !== null) return fail(`Spiel "${game.name.text}": ${problem}`)
+
+      // Die Verbindung muss bei beiden Spielen stehen
+      for (const partner of collection.combinableWith(game.id)) {
+        if (!partner.details.combinableWith.some((id) => id.equals(game.id))) {
+          return fail(
+            `Spiel "${game.name.text}" ist mit "${partner.name.text}" kombinierbar, ` +
+              `aber bei "${partner.name.text}" fehlt umgekehrt "${game.name.text}".`,
+          )
+        }
+      }
+    }
     return ok(collection)
   }
 
@@ -81,6 +100,7 @@ export class GameCollection {
       rating: game.details.rating?.value ?? null,
       shelfId: game.details.shelfId?.value ?? null,
       expansionOf: game.details.expansionOf?.value ?? null,
+      combinableWith: game.details.combinableWith.map((id) => id.value),
       description: game.details.description,
       note: game.details.note,
     }))
@@ -123,6 +143,18 @@ export class GameCollection {
     return this.standaloneGames().filter((game) => !(except !== null && game.id.equals(except)))
   }
 
+  // Alle Spiele, mit denen dieses Spiel kombinierbar ist, alphabetisch nach Namen
+  combinableWith(id: GameId): Game[] {
+    const partnerIds = this.findById(id)?.details.combinableWith ?? []
+    return this.sortedByName().filter((game) => partnerIds.some((other) => other.equals(game.id)))
+  }
+
+  // Die Spiele, die für "Kombinierbar mit" in Frage kommen: wie beim Grundspiel alle
+  // eigenständigen Spiele außer dem, das gerade bearbeitet wird ("except")
+  possibleCombinableGames(except: GameId | null = null): Game[] {
+    return this.possibleBaseGames(except)
+  }
+
   // Alle Spiele, die zu dieser Suche passen.
   // Reihenfolge: zuerst die Spiele ohne Datum bei "zuletzt gespielt", dann das am längsten
   // nicht gespielte zuerst. Bei Gleichstand alphabetisch nach Namen.
@@ -163,9 +195,18 @@ export class GameCollection {
     if (expansionProblem !== null) {
       return fail(expansionProblem)
     }
+    const combinableProblem = this.combinableProblem(
+      null,
+      details.expansionOf,
+      details.combinableWith,
+    )
+    if (combinableProblem !== null) {
+      return fail(combinableProblem)
+    }
 
-    const game = new Game(GameId.create(), name, playerCount, details)
-    return ok({ collection: new GameCollection([...this.games, game]), game })
+    const game = new Game(GameId.create(), name, playerCount, withoutDuplicateLinks(details))
+    const games = withLinksOf(game, [...this.games, game])
+    return ok({ collection: new GameCollection(games), game })
   }
 
   // Vorhandenes Spiel ändern. Es behält seine ID und seinen Platz in der Sammlung.
@@ -185,18 +226,29 @@ export class GameCollection {
     if (expansionProblem !== null) {
       return fail(expansionProblem)
     }
+    const combinableProblem = this.combinableProblem(id, details.expansionOf, details.combinableWith)
+    if (combinableProblem !== null) {
+      return fail(combinableProblem)
+    }
 
-    const game = new Game(id, name, playerCount, details)
-    const games = this.games.map((existing) => (existing.id.equals(id) ? game : existing))
+    const game = new Game(id, name, playerCount, withoutDuplicateLinks(details))
+    const games = withLinksOf(
+      game,
+      this.games.map((existing) => (existing.id.equals(id) ? game : existing)),
+    )
     return ok({ collection: new GameCollection(games), game })
   }
 
   // Spiel mit dieser ID entfernen. Ist es ein Grundspiel, werden seine Erweiterungen mit entfernt,
-  // denn ohne Grundspiel kann man sie nicht spielen. Gibt es das Spiel nicht, bleibt alles, wie es ist.
+  // denn ohne Grundspiel kann man sie nicht spielen. Bei den Spielen, die mit ihm kombinierbar
+  // waren, verschwindet es aus "Kombinierbar mit". Gibt es das Spiel nicht, bleibt alles, wie es ist.
   remove(id: GameId): GameCollection {
     const isGone = (game: Game) =>
       game.id.equals(id) || (game.details.expansionOf?.equals(id) ?? false)
-    return new GameCollection(this.games.filter((game) => !isGone(game)))
+    const games = this.games
+      .filter((game) => !isGone(game))
+      .map((game) => withLink(game, id, false))
+    return new GameCollection(games)
   }
 
   // Prüft "Erweiterung von" bei einem Spiel. Ohne Fehler ist das Ergebnis null.
@@ -221,10 +273,79 @@ export class GameCollection {
     }
     return null
   }
+
+  // Prüft "Kombinierbar mit" bei einem Spiel. Ohne Fehler ist das Ergebnis null.
+  // id ist die ID des Spiels, bei einem neuen Spiel null. expansionOf ist sein Grundspiel,
+  // partnerIds sind die Spiele, mit denen es kombinierbar sein soll.
+  // Kombinierbar sind nur eigenständige Spiele: Erweiterungen spielt man ja mit ihrem Grundspiel.
+  private combinableProblem(
+    id: GameId | null,
+    expansionOf: GameId | null,
+    partnerIds: readonly GameId[],
+  ): string | null {
+    if (partnerIds.length === 0) {
+      return null
+    }
+    if (expansionOf !== null) {
+      return 'Eine Erweiterung kann nicht mit anderen Spielen kombinierbar sein.'
+    }
+    for (const partnerId of partnerIds) {
+      if (id !== null && partnerId.equals(id)) {
+        return 'Ein Spiel kann nicht mit sich selbst kombinierbar sein.'
+      }
+      const partner = this.findById(partnerId)
+      if (partner === null) {
+        return 'Ein kombinierbares Spiel gibt es in der Sammlung nicht.'
+      }
+      if (partner.details.expansionOf !== null) {
+        return `"${partner.name.text}" ist eine Erweiterung und kann deshalb nicht kombinierbar sein.`
+      }
+    }
+    return null
+  }
 }
 
 function nameTakenMessage(name: GameName): string {
   return `Das Spiel "${name.text}" gibt es schon.`
+}
+
+// ----- Kombinierbare Spiele in beiden Richtungen -----
+
+// Jede ID nur einmal, in der Reihenfolge des ersten Auftretens
+function uniqueIds(ids: readonly GameId[]): GameId[] {
+  return ids.filter((id, index) => ids.findIndex((other) => other.equals(id)) === index)
+}
+
+// Die Angaben, bei "Kombinierbar mit" ohne doppelte Spiele
+function withoutDuplicateLinks(details: GameDetails): GameDetails {
+  return { ...details, combinableWith: uniqueIds(details.combinableWith) }
+}
+
+// Das Spiel mit (linked = true) oder ohne (false) partnerId bei "Kombinierbar mit".
+// Ist es schon so, bleibt das Spiel, wie es ist.
+function withLink(game: Game, partnerId: GameId, linked: boolean): Game {
+  const partnerIds = game.details.combinableWith
+  const isLinked = partnerIds.some((id) => id.equals(partnerId))
+  if (isLinked === linked) {
+    return game
+  }
+
+  const combinableWith = linked
+    ? [...partnerIds, partnerId]
+    : partnerIds.filter((id) => !id.equals(partnerId))
+  return new Game(game.id, game.name, game.playerCount, { ...game.details, combinableWith })
+}
+
+// Überträgt "Kombinierbar mit" von einem gerade gespeicherten Spiel auf die anderen Spiele:
+// Wer bei ihm steht, bekommt es ebenfalls eingetragen, bei allen anderen wird es ausgetragen.
+// So steht jede Verbindung immer bei beiden Spielen.
+function withLinksOf(changed: Game, games: readonly Game[]): Game[] {
+  const partnerIds = changed.details.combinableWith
+  return games.map((game) =>
+    game.id.equals(changed.id)
+      ? game
+      : withLink(game, changed.id, partnerIds.some((id) => id.equals(game.id))),
+  )
 }
 
 // ----- Prüfen gespeicherter Daten -----
@@ -350,6 +471,14 @@ function detailsFromData(entry: GameData): Result<GameDetails> {
     expansionOf = result.value
   }
 
+  // Auch hier nur die Form der IDs. Die Regeln (beide Richtungen usw.) prüft "restore" danach.
+  const combinableWith: GameId[] = []
+  for (const text of entry.combinableWith) {
+    const result = GameId.fromString(text)
+    if (!result.ok) return fail(`Ein kombinierbares Spiel hat keine gültige ID (${text}).`)
+    combinableWith.push(result.value)
+  }
+
   return ok({
     playTime,
     lastPlayed,
@@ -358,6 +487,7 @@ function detailsFromData(entry: GameData): Result<GameDetails> {
     rating,
     shelfId,
     expansionOf,
+    combinableWith: uniqueIds(combinableWith),
     description: cleanText(entry.description),
     note: cleanText(entry.note),
   })
