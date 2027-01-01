@@ -14,7 +14,8 @@
     "dev:test": "cross-env BOARDGAME_MANAGER_DATA=.dev-data electron-vite dev",
     "build": "electron-vite build",
     "start": "electron-vite preview",
-    "dist": "electron-vite build && electron-builder --win portable",
+    "dist": "electron-vite build && electron-builder --win portable --publish never",
+    "dist:linux": "electron-vite build && electron-builder --linux AppImage --publish never",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "vue-tsc --noEmit"
@@ -33,6 +34,12 @@
     },
     "portable": {
       "artifactName": "BoardGame-Manager.exe"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "appImage": {
+      "artifactName": "BoardGame-Manager.AppImage"
     }
   },
   "devDependencies": {
