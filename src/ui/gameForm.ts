@@ -224,3 +224,36 @@ export function withSecondaryGenreToggled(form: GameForm, genre: Genre): GameFor
 export function withGameModeToggled(form: GameForm, mode: GameMode): GameForm {
   return { ...form, gameModeInput: form.gameModeInput === mode ? '' : mode }
 }
+
+// Grundspiel bei "Erweiterung von" wählen (leerer Text = keine Erweiterung).
+// Eine Erweiterung kann nicht mit anderen Spielen kombinierbar sein:
+// Wird ein Grundspiel gewählt, wird "Kombinierbar mit" geleert.
+export function withExpansionOf(form: GameForm, baseId: string): GameForm {
+  return {
+    ...form,
+    expansionOfInput: baseId,
+    combinableWithInput: baseId === '' ? form.combinableWithInput : [],
+  }
+}
+
+// Kann man "Kombinierbar mit" gerade ändern? Nur bei einem eigenständigen Spiel.
+export function canEditCombinable(form: GameForm): boolean {
+  return form.expansionOfInput === ''
+}
+
+// Ein Spiel bei "Kombinierbar mit" hinzufügen (der Text ist seine ID).
+// Leerer Text oder ein Spiel, das schon dasteht, ändert nichts.
+export function withCombinableAdded(form: GameForm, gameId: string): GameForm {
+  if (!canEditCombinable(form) || gameId === '' || form.combinableWithInput.includes(gameId)) {
+    return form
+  }
+  return { ...form, combinableWithInput: [...form.combinableWithInput, gameId] }
+}
+
+// Ein Spiel bei "Kombinierbar mit" entfernen (der Text ist seine ID)
+export function withCombinableRemoved(form: GameForm, gameId: string): GameForm {
+  return {
+    ...form,
+    combinableWithInput: form.combinableWithInput.filter((id) => id !== gameId),
+  }
+}

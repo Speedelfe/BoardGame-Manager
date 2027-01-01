@@ -380,6 +380,33 @@ textarea {
   opacity: 0.75;
 }
 
+/* Gewählte Spiele unter einer Auswahlliste (z.B. "Kombinierbar mit"), jedes mit ×-Knopf */
+.chosen-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chosen-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 2px 8px;
+  background: var(--surface);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+.remove-button {
+  flex-shrink: 0;
+  padding: 0 8px;
+  line-height: 1.4;
+}
+
 .saved-notice {
   padding: 6px 8px;
   background: var(--surface);

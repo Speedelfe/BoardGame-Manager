@@ -242,6 +242,24 @@ describe('Speichern', () => {
       expect(await loadFrom(path)).toEqual(state.collection)
     }))
 
+  test('Kombinierbare Spiele stehen nach dem Speichern bei beiden Spielen, auch in der Datei', () =>
+    withTestFolder(async (folder) => {
+      const path = join(folder, 'games.json')
+      const manager = managerWith(new JsonFileGameRepository(path))
+      manager.showNewGame()
+      manager.changeName('Dixit Odyssey')
+      manager.changePlayerCountMin('3')
+      manager.addCombinable(dixit.id.value)
+      manager.addCombinable(azul.id.value)
+      manager.removeCombinable(azul.id.value)
+      await manager.saveForm()
+
+      const { collection, chosenGame } = manager.state.value
+      expect(chosenGame && names(collection.combinableWith(chosenGame.id))).toEqual(['Dixit'])
+      expect(names(collection.combinableWith(dixit.id))).toEqual(['Dixit Odyssey'])
+      expect(await loadFrom(path)).toEqual(collection)
+    }))
+
   test('Speichern mit Spieleranzahl von-bis: im Spiel und in der Datei', () =>
     withTestFolder(async (folder) => {
       const path = join(folder, 'games.json')

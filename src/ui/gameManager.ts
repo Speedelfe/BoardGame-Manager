@@ -18,6 +18,9 @@ import {
   emptyForm,
   formFromGame,
   formHasChanges,
+  withCombinableAdded,
+  withCombinableRemoved,
+  withExpansionOf,
   withGameModeToggled,
   withGenre,
   withPlayerCountMin,
@@ -347,9 +350,18 @@ export function createGameManager(repositories: Repositories, startState: State 
   }
 
   // Grundspiel bei "Erweiterung von" auswählen. Der Text ist die ID des Grundspiels,
-  // leer = keine Erweiterung.
+  // leer = keine Erweiterung. Mit Grundspiel wird "Kombinierbar mit" geleert.
   function changeExpansionOf(baseId: string): void {
-    changeForm({ ...state.value.form, expansionOfInput: baseId })
+    changeForm(withExpansionOf(state.value.form, baseId))
+  }
+
+  // Ein Spiel bei "Kombinierbar mit" hinzufügen oder entfernen. Der Text ist die ID des Spiels.
+  function addCombinable(gameId: string): void {
+    changeForm(withCombinableAdded(state.value.form, gameId))
+  }
+
+  function removeCombinable(gameId: string): void {
+    changeForm(withCombinableRemoved(state.value.form, gameId))
   }
 
   function changeDescription(text: string): void {
@@ -531,6 +543,8 @@ export function createGameManager(repositories: Repositories, startState: State 
     changeRating,
     changeShelf,
     changeExpansionOf,
+    addCombinable,
+    removeCombinable,
     changeDescription,
     changeNote,
     cancelForm,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 import type { Game } from '../../domain/Game'
 import { genreNames, genres, type Genre } from '../../domain/GameGenres'
@@ -8,6 +8,7 @@ import { todayIsoDate } from '../../domain/LastPlayed'
 import { Rating } from '../../domain/Rating'
 import type { Shelf } from '../../domain/Shelf'
 import {
+  canEditCombinable,
   canEditPlayerCountMax,
   canEditPlayTimeMax,
   canTogglePlayerCountOpenEnded,
@@ -21,12 +22,14 @@ import {
 // baseGames: die Spiele, die als Grundspiel für "Erweiterung von" in Frage kommen, schon sortiert
 // expansions: die Erweiterungen des Spiels, das bearbeitet wird (bei einem neuen Spiel leer).
 //   Hat das Spiel welche, kann es selbst keine Erweiterung sein, die Auswahl ist dann gesperrt.
+// combinableGames: die Spiele, die für "Kombinierbar mit" in Frage kommen, schon sortiert
 // saving = true: Es wird gerade gespeichert, "Speichern" ist so lange ausgegraut
 const props = defineProps<{
   form: GameForm
   shelves: Shelf[]
   baseGames: Game[]
   expansions: Game[]
+  combinableGames: Game[]
   askDiscard: boolean
   saving: boolean
 }>()
@@ -46,6 +49,8 @@ const emit = defineEmits<{
   changeRating: [text: string]
   changeShelf: [shelfId: string]
   changeExpansionOf: [baseId: string]
+  addCombinable: [gameId: string]
+  removeCombinable: [gameId: string]
   changeDescription: [text: string]
   changeNote: [text: string]
   save: []
@@ -69,6 +74,23 @@ watch(
     nameInput.value?.focus()
   },
 )
+
+// "Kombinierbar mit": die schon gewählten Spiele (alphabetisch)
+// und die, die man noch hinzufügen kann
+const chosenCombinable = computed(() =>
+  props.combinableGames.filter((game) => props.form.combinableWithInput.includes(game.id.value)),
+)
+const addableCombinable = computed(() =>
+  props.combinableGames.filter((game) => !props.form.combinableWithInput.includes(game.id.value)),
+)
+
+// Ein Spiel aus der Auswahlliste "Spiel hinzufügen …" wurde gewählt.
+// Danach zeigt die Liste wieder "Spiel hinzufügen …", damit man gleich das nächste wählen kann.
+function addCombinable(event: Event): void {
+  const select = event.target as HTMLSelectElement
+  emit('addCombinable', select.value)
+  select.value = ''
+}
 
 // Der eingetippte Text aus einem Eingabefeld (auch Auswahlliste und mehrzeiliges Textfeld)
 function textOf(event: Event): string {
@@ -128,6 +150,38 @@ function isChecked(event: Event): boolean {
         <p v-if="expansions.length > 0" class="field-hint">
           Das Spiel hat selbst Erweiterungen und kann deshalb keine Erweiterung sein.
         </p>
+
+        <!-- Eigenständige Spiele, die man auch zusammen spielen kann (z.B. Kakerlakensalat + -suppe).
+             Die Verbindung wird beim Speichern automatisch auch beim anderen Spiel eingetragen.
+             Bei einer Erweiterung gesperrt. -->
+        <label for="combinable-with">Kombinierbar mit (freiwillig)</label>
+        <select
+          id="combinable-with"
+          value=""
+          :disabled="!canEditCombinable(form) || addableCombinable.length === 0"
+          @change="addCombinable($event)"
+        >
+          <option value="">Spiel hinzufügen …</option>
+          <option v-for="game in addableCombinable" :key="game.id.value" :value="game.id.value">
+            {{ game.name.text }}
+          </option>
+        </select>
+        <p v-if="!canEditCombinable(form)" class="field-hint">
+          Eine Erweiterung kann nicht mit anderen Spielen kombinierbar sein.
+        </p>
+        <ul v-if="chosenCombinable.length > 0" class="chosen-list">
+          <li v-for="game in chosenCombinable" :key="game.id.value">
+            <span>{{ game.name.text }}</span>
+            <button
+              type="button"
+              class="remove-button"
+              :aria-label="`${game.name.text} entfernen`"
+              @click="emit('removeCombinable', game.id.value)"
+            >
+              ×
+            </button>
+          </li>
+        </ul>
 
         <!-- Die Höhe steht in style.css. Das Feld lässt sich an der Ecke größer ziehen. -->
         <label for="description">Beschreibung (freiwillig)</label>

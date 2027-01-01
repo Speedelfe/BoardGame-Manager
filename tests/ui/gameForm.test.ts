@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 
 import type { Game } from '../../src/domain/Game'
 import {
+  canEditCombinable,
   canEditPlayerCountMax,
   canEditPlayTimeMax,
   canTogglePlayerCountOpenEnded,
@@ -11,6 +12,9 @@ import {
   emptyForm,
   formFromGame,
   formHasChanges,
+  withCombinableAdded,
+  withCombinableRemoved,
+  withExpansionOf,
   withGameModeToggled,
   withGenre,
   withPlayerCountMin,
@@ -250,6 +254,44 @@ describe('Genres im Formular', () => {
   })
 })
 
+describe('Kombinierbare Spiele im Formular', () => {
+  // Ein neues Spiel, bei dem schon Dixit als kombinierbar gewählt ist
+  const withDixit = withCombinableAdded(emptyForm(), dixit.id.value)
+
+  test('Gewählte Spiele werden in der Reihenfolge des Wählens angehängt', () => {
+    const form = withCombinableAdded(withDixit, azul.id.value)
+    expect(form.combinableWithInput).toEqual([dixit.id.value, azul.id.value])
+  })
+
+  test('Ein Spiel, das schon dasteht, wird nicht noch einmal angehängt', () => {
+    expect(withCombinableAdded(withDixit, dixit.id.value).combinableWithInput).toEqual([
+      dixit.id.value,
+    ])
+  })
+
+  test('"Spiel hinzufügen …" (leerer Text) ändert nichts', () => {
+    expect(withCombinableAdded(withDixit, '')).toEqual(withDixit)
+  })
+
+  test('Ein Spiel lässt sich wieder entfernen', () => {
+    expect(withCombinableRemoved(withDixit, dixit.id.value).combinableWithInput).toEqual([])
+  })
+
+  test('Wird ein Grundspiel gewählt, wird "Kombinierbar mit" geleert und gesperrt', () => {
+    const form = withExpansionOf(withDixit, fluegelschlag.id.value)
+    expect(form.expansionOfInput).toBe(fluegelschlag.id.value)
+    expect(form.combinableWithInput).toEqual([])
+    expect(canEditCombinable(form)).toBe(false)
+    expect(withCombinableAdded(form, azul.id.value)).toEqual(form)
+  })
+
+  test('Ohne Grundspiel bleibt "Kombinierbar mit", wie es ist', () => {
+    const form = withExpansionOf(withDixit, '')
+    expect(form.combinableWithInput).toEqual([dixit.id.value])
+    expect(canEditCombinable(form)).toBe(true)
+  })
+})
+
 describe('Spielmodus im Formular', () => {
   test('Ohne Angabe ist kein Spielmodus angekreuzt', () => {
     expect(emptyForm().gameModeInput).toBe('')
@@ -308,6 +350,7 @@ describe('Ungespeicherte Eingaben erkennen', () => {
     { secondaryGenresInput: ['strategy' as const] },
     { shelfIdInput: '' },
     { expansionOfInput: azul.id.value },
+    { combinableWithInput: [azul.id.value] },
     { descriptionInput: 'Anders' },
     { noteInput: 'Neue Notiz' },
     { noteInput: '' },

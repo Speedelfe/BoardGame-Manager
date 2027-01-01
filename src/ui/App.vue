@@ -72,6 +72,10 @@ const formExpansions = computed(() => {
   const id = formEditingId.value
   return id === null ? [] : state.value.collection.expansionsOf(id)
 })
+// Für "Kombinierbar mit" im Formular: alle eigenständigen Spiele außer dem, das bearbeitet wird
+const formCombinableGames = computed(() =>
+  state.value.collection.possibleCombinableGames(formEditingId.value),
+)
 
 // Der Stand der Ansicht "Spiel finden"
 const findView = computed(() => state.value.findView)
@@ -141,6 +145,7 @@ const foundGames = computed<FoundGame[]>(() => {
       :shelves="shelves"
       :base-games="formBaseGames"
       :expansions="formExpansions"
+      :combinable-games="formCombinableGames"
       :ask-discard="state.pending !== null"
       :saving="state.saving"
       @change-name="manager.changeName($event)"
@@ -157,6 +162,8 @@ const foundGames = computed<FoundGame[]>(() => {
       @change-rating="manager.changeRating($event)"
       @change-shelf="manager.changeShelf($event)"
       @change-expansion-of="manager.changeExpansionOf($event)"
+      @add-combinable="manager.addCombinable($event)"
+      @remove-combinable="manager.removeCombinable($event)"
       @change-description="manager.changeDescription($event)"
       @change-note="manager.changeNote($event)"
       @save="manager.saveForm()"
