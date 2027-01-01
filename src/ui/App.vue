@@ -51,8 +51,8 @@ function shelfNameOf(game: Game | null): string | null {
 
 const chosenGameShelfName = computed(() => shelfNameOf(state.value.chosenGame))
 
-// Grundspiel und Erweiterungen des ausgewählten Spiels, für die Detailansicht.
-// Auch sie werden nachgeschlagen, das Spiel kennt nur die ID seines Grundspiels.
+// Grundspiel, Erweiterungen und kombinierbare Spiele des ausgewählten Spiels, für die Detailansicht.
+// Auch sie werden nachgeschlagen, das Spiel kennt nur die IDs der anderen Spiele.
 const chosenGameBase = computed(() => {
   const baseId = state.value.chosenGame?.details.expansionOf ?? null
   return baseId === null ? null : state.value.collection.findById(baseId)
@@ -60,6 +60,10 @@ const chosenGameBase = computed(() => {
 const chosenGameExpansions = computed(() => {
   const game = state.value.chosenGame
   return game === null ? [] : state.value.collection.expansionsOf(game.id)
+})
+const chosenGameCombinable = computed(() => {
+  const game = state.value.chosenGame
+  return game === null ? [] : state.value.collection.combinableWith(game.id)
 })
 
 // Für "Erweiterung von" im Formular: die möglichen Grundspiele (ohne das Spiel, das bearbeitet wird)
@@ -178,6 +182,7 @@ const foundGames = computed<FoundGame[]>(() => {
       :shelf-name="chosenGameShelfName"
       :base-game="chosenGameBase"
       :expansions="chosenGameExpansions"
+      :combinable-games="chosenGameCombinable"
       :delete-state="state.deleteState"
       :saving="state.saving"
       @choose="manager.showDetail($event)"

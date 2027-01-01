@@ -8,10 +8,9 @@ Ist ein Feature fertig, bekommt es ein Häkchen und wandert nach „Erledigt“.
 In dieser Reihenfolge, bevor weitere Spiele eingetragen werden.
 Danach geht es mit dem Eintragen weiter (am besten in Etappen von 10–20 Spielen).
 
-1. [ ] Kombinierbare Spiele: Feld „Kombinierbar mit“ für eigenständige Spiele, die man auch zusammen spielen kann (z. B. Kakerlakensalat + Kakerlakensuppe). Die Verbindung wird automatisch bei beiden Spielen angezeigt
-2. [ ] Spiel kopieren: ein bestehendes Spiel als Vorlage für ein neues nehmen (z. B. für Erweiterungen, die viele Angaben mit dem Grundspiel gemeinsam haben)
+1. [ ] Spiel kopieren: ein bestehendes Spiel als Vorlage für ein neues nehmen (z. B. für Erweiterungen, die viele Angaben mit dem Grundspiel gemeinsam haben)
    - Noch klären: Was wird nicht mitkopiert? (Vorschlag: Name leer lassen bzw. „Kopie von …“; „Zuletzt gespielt“, Bewertung und Notiz nicht übernehmen)
-3. [ ] Altersangabe bei Spielen, auch als Filter (z. B. „alle Spiele ab 16 Jahren“)
+2. [ ] Altersangabe bei Spielen, auch als Filter (z. B. „alle Spiele ab 16 Jahren“)
 
 ## Später
 
@@ -40,6 +39,4 @@ Danach geht es mit dem Eintragen weiter (am besten in Etappen von 10–20 Spiele
 - [x] Backup-Funktion: Sicherung aller Daten (Spiele, Regale usw.) anlegen und bei Bedarf wiederherstellen (Bereich „Daten“)
 - [x] Mehrere Spiele hintereinander eingeben: Knopf „Speichern & nächstes Spiel“ (nur bei neuen Spielen, das neue Formular ist komplett leer)
 - [x] Erweiterungen: Feld „Erweiterung von“ (Grundspiel aus der Sammlung wählen, z. B. Smart 10 Nature → Smart 10). In den Details steht bei der Erweiterung ihr Grundspiel und beim Grundspiel die Liste seiner Erweiterungen (anklickbar)
-  - Nur eine Ebene: Eine Erweiterung kann keine eigenen Erweiterungen haben
-  - In der Hauptliste stehen Erweiterungen eingerückt unter ihrem Grundspiel, in „Spiel finden“ werden sie ausgeblendet
-  - Wird ein Grundspiel gelöscht, werden seine Erweiterungen mitgelöscht (die Rückfrage nennt sie)
+- [x] Kombinierbare Spiele: Feld „Kombinierbar mit“ für eigenständige Spiele, die man auch zusammen spielen kann (z. B. Kakerlakensalat + Kakerlakensuppe). Auswahl im Formular über „Spiel hinzufügen …“, jedes gewählte Spiel mit ×-Knopf zum Entfernen

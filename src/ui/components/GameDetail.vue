@@ -11,12 +11,14 @@ import type { DeleteState } from '../gameManager'
 // shelfName: der Name des Regals, in dem das Spiel steht. Das Spiel selbst kennt nur die ID des Regals.
 // baseGame: das Grundspiel, wenn das Spiel eine Erweiterung ist (sonst null)
 // expansions: die Erweiterungen des Spiels, alphabetisch (leer, wenn es keine gibt)
+// combinableGames: die Spiele, mit denen es kombinierbar ist, alphabetisch (leer, wenn es keine gibt)
 // saving = true: Es wird gerade gespeichert, "Heute gespielt" und "Ja, löschen" sind so lange ausgegraut
 const props = defineProps<{
   game: Game
   shelfName: string | null
   baseGame: Game | null
   expansions: Game[]
+  combinableGames: Game[]
   deleteState: DeleteState
   saving: boolean
 }>()
@@ -46,7 +48,8 @@ const playedToday = computed(() => props.game.details.lastPlayed?.isoDate === to
 
 // Die Knöpfe schicken nur Ereignisse, nicht das Spiel selbst:
 // Der Programmablauf weiß, welches Spiel gerade ausgewählt ist.
-// "choose" ist der Klick auf Grundspiel oder Erweiterung: Dann wird dieses Spiel angezeigt.
+// "choose" ist der Klick auf Grundspiel, Erweiterung oder kombinierbares Spiel:
+// Dann wird dieses Spiel angezeigt.
 defineEmits<{
   choose: [game: Game]
   playedToday: []
@@ -75,6 +78,15 @@ defineEmits<{
           <button class="link-button" @click="$emit('choose', expansion)">
             {{ expansion.name.text }}</button
           ><template v-if="index < expansions.length - 1">, </template>
+        </template>
+      </p>
+      <!-- Eigenständige Spiele, die man auch zusammen mit diesem spielen kann -->
+      <p v-if="combinableGames.length > 0">
+        Kombinierbar mit:
+        <template v-for="(partner, index) in combinableGames" :key="partner.id.value">
+          <button class="link-button" @click="$emit('choose', partner)">
+            {{ partner.name.text }}</button
+          ><template v-if="index < combinableGames.length - 1">, </template>
         </template>
       </p>
       <p>Spieleranzahl: {{ game.playerCount.text }}</p>
